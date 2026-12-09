@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      5.5.0
+// @version      5.6.0
 // @description  Report-informed queue counting, public catalog, badge tracking, and personal library assistance.
 // @match        https://juicewrld.io/*
 // @grant        none
@@ -34,7 +34,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:360px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD Autopilot V5.5.0'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD Autopilot V5.6.0'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -112,6 +112,64 @@ function activeToggle(e){const c=e?.matches('input')?e:e?.querySelector('input[t
 async function ensureUnplayed(){if(!trackerReady())throw Error('Open Tracker in this tab to enable queueing.');if(filterChip()){state.filterVerified=true;return;}const f=filterButton();if(!f)throw Error('Tracker filter button unavailable');f.click();const item=await waitFor(()=>findControl(['Not played yet'])||exactText('Not played yet'));if(!item)throw Error('Could not locate Not played yet. Open Filters and select it once.');const clickTarget=item.closest('label,button,[role="checkbox"],[role="button"]')||item;if(!activeToggle(clickTarget))clickTarget.click();await sleep(450);const apply=findControl(['Apply filters','Apply','Show results',/^show \d+ (songs|results)$/]);if(apply)apply.click();else{const close=findControl(['Close filters','Done']);if(close)close.click();else if(visible(f))f.click();}const chip=await waitFor(filterChip,3500);if(!chip)throw Error('Cannot confirm the Not played yet filter; no tracks queued.');state.filterVerified=true;}
 function rows(){const out=[];for(const a of document.querySelectorAll('a[href*="/song/"]')){if(!visible(a))continue;const id=idFrom(a),song=byId.get(id);if(!id||!song||song.status==='session'||/stem edit|session edit/i.test(song.version))continue;let r=a.closest('tr,[role="row"]');if(!r){let p=a.parentElement;for(let i=0;p&&i<7;i++,p=p.parentElement){const ids=new Set([...p.querySelectorAll('a[href*="/song/"]')].map(idFrom).filter(Boolean));if(ids.size>1)break;if([...p.querySelectorAll('button,[role="button"]')].some(b=>visible(b)&&(labels(b).some(t=>/more|actions|options|menu|queue|\.\.\.|…/.test(t))||/ellipsis|more-horizontal|more-vertical|list-plus/i.test(b.querySelector('svg')?.getAttribute('class')||'')))){r=p;break;}}}if(r)out.push({song,row:r});}return [...new Map(out.map(x=>[x.song.id,x])).values()];}
 function recent(s){const now=new Date();return s.status==='leaked'&&[now.toISOString().slice(0,10),new Date(+now-86400000).toISOString().slice(0,10)].includes(s.date);}
+function chooseEra56(eras, sizes, recentEmpty, now, preferred, current){
+ const available=eras.filter(e=>!(recentEmpty[e]>now));
+ if(available.includes(current))return current;
+ if(available.includes(preferred))return preferred;
+ return available.sort((a,b)=>(sizes[a]??9999)-(sizes[b]??9999)||a.localeCompare(b))[0]||null;
+}
+
+const era56=progress.era56 ||= {target:null,emptyUntil:{},notes:{},lastSwitch:0};
+era56.emptyUntil ||= {};era56.notes ||= {};
+let search56={key:'',tries:0,signature:'',stable:0};
+function eraAliases56(e){const aliases={HIH:['Heartbroken In Hollywood 9 9 9','Heartbroken In Hollywood'],JW999:['JuiceWRLD 9 9 9','JuiceWRLD 999'],ND:["NOTHING'S DIFFERENT </3","NOTHING'S DIFFERENT"]};return [e,eraNames[e],...(aliases[e]||[])].filter(Boolean).map(norm);}
+function eraText56(e,t){const n=norm(t);return eraAliases56(e).some(a=>n===a||n===a+' era'||n==='era: '+a);}
+function eraPicker56(){
+ const root=document.querySelector('main')||document.body;
+ const controls=[...root.querySelectorAll('button,[role="combobox"],select,[role="button"]')].filter(visible);
+ return controls.find(el=>el.matches('select')&&[...el.options].some(o=>norm(o.textContent)==='every era'))||
+ controls.find(el=>labels(el).some(t=>t==='every era'||t==='all eras'||/^select (an )?era$|^filter by era$/.test(t)))||
+ controls.find(el=>(el.getAttribute('aria-haspopup')||el.getAttribute('role')==='combobox')&&Object.keys(eraNames).some(e=>labels(el).some(t=>eraText56(e,t))));
+}
+function selectedEra56(p){if(!p)return null;const texts=p.matches('select')?[p.selectedOptions[0]?.textContent]:labels(p);return Object.keys(eraNames).find(e=>texts.some(t=>eraText56(e,t)))||null;}
+function target56(){
+ const sizes=Object.fromEntries([...groups].map(([e,g])=>[e,g.size]));
+ const eras=Object.keys(eraNames).filter(e=>sizes[e]>0);
+ const closest=state.badges['Era complete']?.done?null:Object.keys(eraNames).find(e=>eraText56(e,state.badges['Era complete']?.closest));
+ era56.target=chooseEra56(eras,sizes,era56.emptyUntil,Date.now(),closest,era56.target);
+ return era56.target;
+}
+async function selectEra56(e){
+ const p=eraPicker56();if(!p){era56.notes[e]='Era picker not recognized';return false;}
+ if(selectedEra56(p)===e)return true;
+ if(p.matches('select')){
+  const option=[...p.options].find(o=>eraText56(e,o.textContent));if(!option)return false;
+  p.value=option.value;p.dispatchEvent(new Event('change',{bubbles:true}));
+ }else{
+  const options=()=>[...document.querySelectorAll('[role="option"],[role="menuitem"],[role="menuitemradio"],[role="listbox"] button,[role="menu"] button')].filter(visible).filter(el=>labels(el).some(t=>eraText56(e,t)));
+  const before=new Set(options());p.click();
+  const match=await waitFor(()=>{const opts=options().filter(el=>!before.has(el));return opts.length===1?opts[0]:null;},2000);
+  if(!match){if(p.getAttribute('aria-expanded')==='true')p.click();era56.notes[e]='Era option not recognized';return false;}
+  if(!state.enabled||state.dead||!owner)return false;match.click();
+ }
+ const verified=await waitFor(()=>selectedEra56(eraPicker56())===e,3000);
+ if(!verified){era56.notes[e]='Era selection not verified';return false;}
+ era56.lastSwitch=Date.now();search56={key:e,tries:0,signature:'',stable:0};await sleep(550);return true;
+}
+function listSignature56(e){return rows().filter(x=>x.song.era===e).map(x=>x.song.id).sort().join('|');}
+async function seekMore56(e){
+ if(search56.key!==e)search56={key:e,tries:0,signature:'',stable:0};
+ const sig=listSignature56(e);if(sig===search56.signature)search56.stable++;else{search56.signature=sig;search56.stable=0;}
+ const root=document.querySelector('main')||document.body;
+ const more=findControl(['Load more','Show more songs','Load more songs','Show next page','Next page'],root);
+ if(more&&search56.tries<5){search56.tries++;more.click();await sleep(650);return true;}
+ const sample=rows().find(x=>x.song.era===e)?.row;
+ if(sample&&search56.tries<5){let scroll=sample.parentElement;while(scroll&&scroll!==document.body){const style=getComputedStyle(scroll);if(/auto|scroll/.test(style.overflowY)&&scroll.scrollHeight>scroll.clientHeight+10)break;scroll=scroll.parentElement;}
+ if(scroll&&scroll!==document.body&&scroll.scrollTop+scroll.clientHeight<scroll.scrollHeight-5){search56.tries++;scroll.scrollBy({top:Math.max(300,scroll.clientHeight*.8),behavior:'instant'});await sleep(500);return true;}}
+ return false;
+}
+function deferEra56(e,reason,delay=15*60000){era56.notes[e]=reason;era56.emptyUntil[e]=Date.now()+delay;era56.target=null;search56={key:'',tries:0,signature:'',stable:0};save();}
+
 function priority(s,counts){
  const era=state.badges['Era complete'],closest=norm(era?.closest||''), target=norm(eraNames[s.era]);const eligible=(groups.get(s.era)?.size||0)>=10;
  const total=groups.get(s.era)?.size||999;const why=['Native unheard filter · discography completion'];let score=0;
@@ -138,13 +196,13 @@ function nativeQueueIdentities(){
  return {ids,titles,known,complete:count===0||(Number.isInteger(count)&&(removes.length===count||(!!region&&ids.size===count))),removeCount:removes.length,source:removes.length?'Native remove controls':'Native queue panel'};
 }
 async function ensureQueueView(){
- let q=nativeQueueIdentities();if(q.complete||q.known)return q;
+ let q=nativeQueueIdentities();if(q.complete)return q;
  const b=readQueue()?.element;if(!b||!visible(b)||!b.matches('button,[role="button"]'))return q;
- b.click();const tab=await waitFor(()=>[...document.querySelectorAll('[role="tab"]')].find(e=>visible(e)&&labels(e).includes('queue')),1600);if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();await waitFor(()=>nativeQueueIdentities().known,1600);
+ const already=[...document.querySelectorAll('[role="tab"]')].some(e=>visible(e)&&labels(e).includes('queue')&&e.getAttribute('aria-selected')==='true');if(!already)b.click();const tab=await waitFor(()=>[...document.querySelectorAll('[role="tab"]')].find(e=>visible(e)&&labels(e).includes('queue')),1600);if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();await waitFor(()=>nativeQueueIdentities().known,1600);
  return nativeQueueIdentities();
 }
 function candidates(){
- const native=nativeQueueIdentities(), list=rows(),counts=new Map();
+ const native=nativeQueueIdentities(), list=rows().filter(x=>!x.row.closest('footer,[role="tabpanel"]')&&!x.row.querySelector('[aria-label^="Now Playing:"]')),counts=new Map();
  for(const x of list){progress.unheard[x.song.id]=Date.now();if(!counts.has(x.song.era))counts.set(x.song.era,new Set());counts.get(x.song.era).add(family(x.song));}
  const c=new Map([...counts].map(([k,v])=>[k,v.size]));const ident=s=>prefs.versions?s?.id:family(s);
  const used=new Set(Object.entries(state.queued).filter(([id,v])=>{if(native.complete&&v.confirmed&&Date.now()-v.at>15000&&!native.ids.has(id)&&!native.titles.has(norm(v.title))&&!state.heard[id]&&norm(state.current)!==norm(v.title)){delete state.queued[id];return false;}return Date.now()-v.at<24*3600000;}).map(([id])=>ident(byId.get(id))||id));
@@ -165,14 +223,32 @@ async function queueOne(x){
 async function start(){if(state.busy||state.scan||state.starting)return;state.starting=true;state.enabled=true;state.filterVerified=false;render();try{if(!await acquireLock())throw Error('Another tab owns Autopilot or browser lock unavailable.');if(state.dead||!state.enabled){releaseLock?.();return;}failures=0;retryAt=0;if(!catalog.length)await loadCatalog();if(trackerReady())await ensureUnplayed();if(!state.enabled||state.dead)return;prefs.autoResume=true;save();msg('Autopilot active; queue management uses verified native controls.');state.starting=false;await replenish(true);}catch(e){state.enabled=false;releaseLock?.();msg(e.message);render();}finally{state.starting=false;}}
 async function replenish(initial=false){
  if(!owner||!state.enabled||state.busy||state.dead||state.scan||state.starting||Date.now()<retryAt)return;
- if(!trackerReady()){msg('Listening continues · waiting for Tracker to refill the queue.');return;}
- if(!filterChip()){state.filterVerified=false;msg('Native unheard filter no longer verified; retrying safely.');try{state.busy=true;await ensureUnplayed();}catch(e){backoff(e);}finally{state.busy=false;}return;}
  syncQueue();if(state.queueCount===null){backoff(Error('Native queue count unavailable'));return;}
- if(state.queueCount>=state.queueTarget){msg('Queue stocked: '+state.queueCount+' tracks. Waiting for normal playback.');return;}
- if(Date.now()-lastQueue<2500)return;state.busy=true;
- try{const q=await ensureQueueView();if(!state.enabled||state.dead||!owner)return;syncQueue();if(state.queueCount===null||state.queueCount>=state.queueTarget)return;if(state.queueCount>0&&!q.complete)throw Error('Cannot verify all queued song IDs in native queue');
- const list=candidates();save();if(!list.length){lastQueue=Date.now()+12000;msg('No eligible tracks in current visible rows. Load more or change era filter.');return;}
- await queueOne(list[0]);}catch(e){backoff(e);}finally{state.busy=false;render();}
+ if(state.queueCount>=state.queueTarget){msg('Queue stocked: '+state.queueCount+' tracks · listening normally.');return;}
+ if(!trackerReady()){msg('Queue below target · waiting for native Tracker.');return;}
+ if(Date.now()-lastQueue<1200)return;state.busy=true;
+ try{
+  if(!filterChip()){msg('Enabling native Not played yet filter');await ensureUnplayed();}
+  if(!state.enabled||state.dead||!owner)return;
+  const q=await ensureQueueView();syncQueue();if(state.queueCount===null||state.queueCount>=state.queueTarget)return;
+  if(state.queueCount>0&&!q.complete)throw Error('Native queue identities incomplete; waiting for queue panel');
+  const target=target56();
+  if(!target){msg('All era searches checked recently · waiting for listening credit and recheck.');retryAt=Date.now()+30000;return;}
+  let list=candidates().filter(x=>x.song.era===target);
+  const picker=eraPicker56(),selected=selectedEra56(picker);
+  if(selected!==target&&picker){
+   msg('Working on '+eraNames[target]+' · selecting era');
+   if(await selectEra56(target)){if(!filterChip())await ensureUnplayed();if(!state.enabled||state.dead||!owner)return;list=candidates().filter(x=>x.song.era===target);}
+   else if(!list.length){deferEra56(target,'Era selector not verified',60000);msg('Could not verify '+eraNames[target]+' selector · trying next era');return;}
+  }else if(!picker&&!list.length){const visible=candidates();if(visible.length){const next=visible.find(x=>!(era56.emptyUntil[x.song.era]>Date.now()));if(next){era56.target=next.song.era;list=visible.filter(x=>x.song.era===era56.target);}}}
+  if(!list.length){
+   if(await seekMore56(target)){msg('Searching more '+eraNames[target]+' tracks');lastQueue=Date.now();return;}
+   deferEra56(target,'No additional eligible visible tracks; official completion not verified');msg('No more verified candidates for '+eraNames[target]+' · moving to next era');lastQueue=Date.now();return;
+  }
+  if(!state.enabled||state.dead||!owner||!filterChip())return;
+  const next=list[0];era56.target=next.song.era;next.why='Era mission: '+eraNames[next.song.era]+' · '+next.why;
+  if(await queueOne(next)){era56.notes[next.song.era]='Queued '+next.song.title;save();}
+ }catch(e){backoff(e);}finally{state.busy=false;render();}
 }
 function backoff(e){failures++;retryAt=Date.now()+Math.min(120000,4000*2**Math.min(failures,5));msg(e.message+' · retry in '+Math.ceil((retryAt-Date.now())/1000)+'s');if(failures>=4){retryAt=Date.now()+120000;msg(e.message+' · waiting 120s; diagnostics saved automatically.');}}
 // Observe actual media progression, never make a play count request or reset inactivity.
@@ -288,7 +364,7 @@ function collect54(){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'5.5.0',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'5.6.0',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -391,7 +467,7 @@ function render(){if(state.dead)return;nav.hidden=true;nav.replaceChildren();bod
  const own=new URL(state.profile).pathname,me=bench.profiles[own]?.stats||{},all=Object.values(state.badges),known=all.length,level=me.level??state.badges['999']?.current??null,unlocked=me.badges??(known===140?all.filter(b=>b.done).length:null);
  const row=node('div');row.className='row';const flag=node('b',state.enabled?(owner?'Autopilot active':'Waiting for ownership'):'Paused');flag.className='grow';row.append(flag,button(state.enabled?'Pause':'Resume',()=>{if(state.enabled)api.pause();else start();}));body.append(row,node('small','NOW PLAYING'),node('p',state.current||navigator.mediaSession?.metadata?.title||'Waiting for player'));
  body.append(bar55('Active queue',state.queueCount,state.queueTarget,state.count+' confirmed additions this session'),bar55('Profile goal · Level 999',level,999,me.rank!=null?'Leaderboard #'+me.rank:'Profile rank not synchronized'),bar55('Achievements',unlocked,140,known+'/140 definitions saved'));
- if(me.cards!=null)body.append(bar55('Cards collected',me.cards,null,'Last observed profile'));
+ body.append(node('h3','Mission · complete every playable era'),node('p',era56.target?(eraNames[era56.target]||era56.target)+' · prioritizing unheard songs':'Selecting next era'),node('small','Era search status is not official completion. Existing queue is preserved.'));if(me.cards!=null)body.append(bar55('Cards collected',me.cards,null,'Last observed profile'));
  if(bench.profiles[own]?.at)body.append(node('small','Profile last observed '+new Date(bench.profiles[own].at).toLocaleString()));
  const xp=progress.xp;if(xp?.remaining!=null)body.append(node('small',xp.rank+' · '+xp.remaining.toLocaleString()+' XP to next rank (last observed)'));
  for(const n of ['Completionist','Perfectionist','Vault diver','Encyclopedia','Every corner','Endless']){const b=state.badges[n];if(b&&!b.done)body.append(bar55(n,b.current,b.target,(b.xp?b.xp.toLocaleString()+' XP · ':'')+(b.source==='imported snapshot'?'Imported snapshot':'Last observed badge')));}
@@ -407,5 +483,5 @@ function tick55(){discoverOwn55();if(Date.now()-lastGame55>=3000){lastGame55=Dat
 save();syncQueue();syncFilter();render();loadCatalog().then(()=>{preparePlaylists();return refreshOther();}).catch(e=>msg('Catalog: '+e.message+' · retry Start.'));
 observer=new MutationObserver(records=>{if(records.some(r=>!host.contains(r.target)))dirty=true;});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','aria-selected','aria-checked','aria-pressed']});
 setTimeout(()=>{if(!state.dead)start();},700);
-timer=setInterval(()=>{if(!host.isConnected){api.stop();return;}if(location.pathname!==lastPath){lastPath=location.pathname;state.filterVerified=false;dirty=true;}if(dirty||Date.now()-lastUI>10000){dirty=false;lastUI=Date.now();syncQueue();syncFilter();if(!state.scan&&ownProfile55())recordDetail();const xp=readXp();if(xp){progress.xp=xp;save();}}if(prefs.autoScan&&!state.scan&&!state.busy&&!state.starting&&location.pathname===new URL(state.profile).pathname&&Date.now()-lastScanAttempt>30*60000&&Object.values(state.badges).filter(b=>['visible badge detail','native achievement API'].includes(b.source)).length<140&&(detail()||ownProfile55()&&!!findControl(['View all'])))scanBadges();observe();captureBench53();collectCardDetail54();retrieve54();if(owner&&Date.now()-lastCapture54>15000){lastCapture54=Date.now();collect54();save();}if(state.enabled&&Date.now()-benchRefreshAt>15*60000)refreshBench53();nativeOtherTick();syncBadges();if(catalog.length&&!other.busy&&Date.now()-other.updated>=15*60000)refreshOther();if(state.enabled&&!state.busy&&!state.scan&&!state.starting&&Date.now()-lastQueue>=3500&&state.queueCount!==null&&state.queueCount<state.queueTarget){if(prefs.autoReturn&&!trackerReady()&&!/^\/(games|community|library|@)/.test(location.pathname)&&!document.querySelector('[role="dialog"],dialog[open]')&&Date.now()>=retryAt&&Date.now()-interaction55>12000){retryAt=Date.now()+12000;if(route('/tracker'))msg('Returning to Tracker · queue below target.');else msg('Tracker link not visible · listening continues.');}else replenish();}tick55();if(state.enabled&&Date.now()-lastCatalogRefresh>30*60000){lastCatalogRefresh=Date.now();loadCatalog().catch(e=>msg('Catalog refresh: '+e.message));}},2000);
+timer=setInterval(()=>{if(!host.isConnected){api.stop();return;}if(location.pathname!==lastPath){lastPath=location.pathname;state.filterVerified=false;dirty=true;}if(dirty||Date.now()-lastUI>10000){dirty=false;lastUI=Date.now();syncQueue();syncFilter();if(!state.scan&&ownProfile55())recordDetail();const xp=readXp();if(xp){progress.xp=xp;save();}}if(prefs.autoScan&&!state.scan&&!state.busy&&!state.starting&&location.pathname===new URL(state.profile).pathname&&Date.now()-lastScanAttempt>30*60000&&Object.values(state.badges).filter(b=>['visible badge detail','native achievement API'].includes(b.source)).length<140&&(detail()||ownProfile55()&&!!findControl(['View all'])))scanBadges();observe();captureBench53();collectCardDetail54();retrieve54();if(owner&&Date.now()-lastCapture54>15000){lastCapture54=Date.now();collect54();save();}if(state.enabled&&Date.now()-benchRefreshAt>15*60000)refreshBench53();nativeOtherTick();syncBadges();if(catalog.length&&!other.busy&&Date.now()-other.updated>=15*60000)refreshOther();if(state.enabled&&!state.busy&&!state.scan&&!state.starting&&Date.now()-lastQueue>=1200&&state.queueCount!==null&&state.queueCount<state.queueTarget){if(prefs.autoReturn&&!trackerReady()&&!/^\/(games|community|library|@)/.test(location.pathname)&&!document.querySelector('[role="dialog"],dialog[open]')&&Date.now()>=retryAt&&Date.now()-interaction55>5000){retryAt=Date.now()+12000;if(route('/tracker'))msg('Returning to Tracker · queue below target.');else msg('Tracker link not visible · listening continues.');}else replenish();}tick55();if(state.enabled&&Date.now()-lastCatalogRefresh>30*60000){lastCatalogRefresh=Date.now();loadCatalog().catch(e=>msg('Catalog refresh: '+e.message));}},1500);
 })();

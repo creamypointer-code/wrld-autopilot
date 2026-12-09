@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      6.0.3
+// @version      6.0.4
 // @description  Live listening dashboard, era planner, update notifications and consolidated local diagnostics.
 // @match        https://juicewrld.io/*
 // @grant        none
@@ -34,7 +34,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V6.0.3'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V6.0.4'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -371,7 +371,7 @@ function collect54(){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'6.0.3',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,health:health60,playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'6.0.4',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,factReview:facts64,health:health60,playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -502,6 +502,51 @@ function renderResearch57(){
  }
  body.append(node('small','Drafts are collected automatically; verify exact recording and submit genuine corrections yourself.'));
 }
+function factValue64(field,v){
+ const x=String(v??"").trim();if(!x||x.length>240||/^(unknown|n\/a|none|maybe|probably|tbd|[-—?]+)$/i.test(x))return false;
+ if(field==="BPM")return /^\d{2,3}(?:\.\d{1,2})?$/.test(x)&&+x>=20&&+x<=350;
+ if(field==="Duration")return /^\d{1,2}:[0-5]\d$/.test(x);
+ if(field==="Musical key")return /^[A-G](?:[#b♯♭])?\s+(?:major|minor)$/i.test(x);
+ if(field==="Recording date"){if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const n=new Date(x+"T00:00:00Z");return Number.isFinite(+n)&&n.toISOString().slice(0,10)===x&&+n<=Date.now();}
+ return field==="Producer";
+}
+function factDomain64(h){h=String(h).toLowerCase().replace(/^www\./,"");if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)||h==="juicewrld.io"||h.endsWith(".juicewrld.io"))return null;return h.split(".").slice(-2).join(".");}
+
+const facts64=progress.facts64 ||= {reviewed:{},skipped:{},selected:null};
+facts64.reviewed ||= {};facts64.skipped ||= {};
+let factForm64=null;
+function factKey64(id,field){return id+'|'+field;}
+function factRemaining64(d){return d.missing.filter(f=>!facts64.reviewed[factKey64(d.id,f)]&&!facts64.skipped[factKey64(d.id,f)]);}
+function factSource64(url,excerpt){try{const u=new URL(url);const domain=factDomain64(u.hostname);if(u.protocol!=='https:'||u.username||u.password||!domain||excerpt.trim().length<8||excerpt.length>500)return null;return {url:u.href,excerpt:excerpt.trim(),domain};}catch{return null;}}
+function factText64(r){return 'Song: '+r.title+'\nRecording: '+r.songUrl+'\nVersion: '+(r.version||'Check exact version')+'\nField: '+r.field+'\nSuggested value: '+r.value+'\n\nEvidence supplied by reviewer:\n'+r.sources.map((x,i)=>(i+1)+'. '+x.url+'\n'+x.excerpt).join('\n\n')+'\n\nReviewed by user for this recording; please verify against archive standards.';}
+function factReview64(inner){
+ const badge=state.badges.Archivist;if(badge)inner.append(bar55('Archivist',badge.current,badge.target,'Approved suggestions · last observed'));
+ const all=research57.drafts.filter(d=>factRemaining64(d).length),local=Object.values(facts64.reviewed);
+ inner.append(node('p',all.length+' songs with missing fields · '+local.length+' user-reviewed drafts'),node('small','No guessed facts. Verify the exact recording and independent sources; a matching title or catalog entry alone is not proof.'));
+ if(research57.error)inner.append(node('small',research57.error+' · use direct source searches below.'));
+ let d=all.find(x=>x.id===facts64.selected)||all[0];if(d){facts64.selected=d.id;
+  const field=factRemaining64(d)[0],key=factKey64(d.id,field),terms='Juice WRLD '+d.title+' '+(d.version||'')+' '+field;
+  inner.append(node('h3',d.title),node('small',[d.era,d.version,d.duration,d.date].filter(Boolean).join(' · ')),node('p','Missing: '+field),link('Open exact song','/song/'+encodeURIComponent(d.id)),node('p'),link('Find official credits / session documentation','https://www.google.com/search?q='+encodeURIComponent(terms+' official credits liner notes')),node('p'),link('Find recording on MusicBrainz','https://musicbrainz.org/search?type=recording&query='+encodeURIComponent(d.title+' Juice WRLD')));
+  for(const e of d.evidence.filter(e=>e.field===field)){inner.append(node('p','Unverified related-recording lead: '+e.value));for(const id of e.sourceIds.slice(0,3))inner.append(link('Related recording, not independent proof','/song/'+encodeURIComponent(id)),node('p'));}
+  for(const m of (research57.checked[d.id]?.matches||[]).slice(0,3))inner.append(link('MusicBrainz candidate',m.url),node('p'));
+  const tools=node('div');tools.className='v6tools';tools.append(button('Review & draft',()=>{factForm64={key,values:{}};render();}),button('Skip field',()=>{facts64.skipped[key]=Date.now();factForm64=null;save();render();}),button('Next song',()=>{facts64.selected=all[(all.indexOf(d)+1)%all.length]?.id||null;factForm64=null;save();render();}));inner.append(tools);
+  if(factForm64?.key===key){
+   const form=node('div');form.className='item';const v=factForm64.values;
+   const make=(name,label,placeholder)=>{const l=node('label',label),i=node('input');i.placeholder=placeholder;i.value=v[name]||'';i.oninput=()=>v[name]=i.value;i.style.cssText='display:block;width:100%;background:#19191f;color:inherit;border:1px solid #ffffff25;border-radius:7px;padding:7px;margin:4px 0 8px';l.append(i);form.append(l);return i;};
+   const value=make('value','Exact documented value',field==='Recording date'?'YYYY-MM-DD':field==='Musical key'?'F# minor':field==='Duration'?'3:21':'Documented value'),url1=make('url1','Source 1 URL','HTTPS official documentation'),quote1=make('quote1','Source 1 supporting text','Relevant credit or fact'),url2=make('url2','Source 2 URL','HTTPS independent corroboration'),quote2=make('quote2','Source 2 supporting text','Relevant credit or fact');
+   const check=node('input');check.type='checkbox';check.checked=!!v.confirmed;check.onchange=()=>v.confirmed=check.checked;const lab=node('label');lab.append(check,document.createTextNode(' I checked exact recording/version, independent sources, agreement on this value, and that the field remains missing.'));form.append(lab);
+   const result=node('p');form.append(button('Save reviewed draft',()=>{
+    const a=factSource64(url1.value.trim(),quote1.value.trim()),b=factSource64(url2.value.trim(),quote2.value.trim());
+    if(!factValue64(field,value.value)||!a||!b||a.domain===b.domain||!check.checked){result.textContent='Not saved: check field format, two different external source domains, evidence, and review confirmation.';return;}
+    const record={id:d.id,title:d.title,field,value:value.value.trim(),version:d.version,songUrl:location.origin+'/song/'+encodeURIComponent(d.id),sources:[a,b],at:Date.now(),status:'user-reviewed; not submitted or independently verified'};
+    facts64.reviewed[key]=record;factForm64=null;save();render();
+   }),button('Cancel',()=>{factForm64=null;render();}),result);inner.append(form);
+  }
+ }
+ for(const r of local.sort((a,b)=>b.at-a.at).slice(0,8)){const row=node('div');row.className='item';row.append(node('b',r.title+' · '+r.field),node('p',r.value),node('small','User-reviewed draft · not submitted'),button('Copy suggestion',async()=>{try{await navigator.clipboard.writeText(factText64(r));msg('Copied reviewed draft for '+r.title);}catch{downloadJSON('wrld-reviewed-fact.json',r);}}),link('Open song to submit',r.songUrl));inner.append(row);}
+ if(Object.keys(facts64.skipped).length)inner.append(button('Revisit skipped fields',()=>{facts64.skipped={};save();render();}));
+}
+
 function endlessDone57(){const b=state.badges.Endless;return !!(b&&(b.done||(Number.isFinite(b.current)&&b.current>=100)));}
 
 function readGame55(){
@@ -539,7 +584,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='6.0.3', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='6.0.4', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -608,7 +653,7 @@ function alert60(title,note,action,update=false){
  const box=node('div');box.className='v6alert'+(update?' update':'');box.append(node('b',title),node('p',note));if(action)box.append(action);return box;
 }
 function render(){
- if(state.dead)return;nav.hidden=true;nav.replaceChildren();
+ if(state.dead)return;nav.hidden=true;nav.replaceChildren();if(factForm64&&body.querySelector('input:focus,textarea:focus'))return;
  const scroll=body.scrollTop;for(const d of body.querySelectorAll('details.v6section'))sections60.set(d.querySelector('summary span')?.textContent,d.open);
  body.replaceChildren();status.textContent=state.message;
  const own=new URL(state.profile).pathname,record=bench.profiles[own],me=record?.stats||{},all=Object.values(state.badges),known=all.length;
@@ -642,12 +687,8 @@ function render(){
  body.append(section60('Era coverage',Object.keys(eraNames).length+' eras',inner=>{
   for(const [e,n] of Object.entries(eraNames)){const songs=catalog.filter(x=>x.era===e),heard=new Set(songs.filter(x=>state.heard[x.id]).map(family)).size;inner.append(bar55(n,heard,groups.get(e)?.size||null,(era56.notes[e]||'Not searched yet')+' · local observations only'));}
  }));
- const ready=research57.drafts.filter(x=>x.evidence.length||research57.checked[x.id]?.matches?.length);
- body.append(section60('Archive research',ready.length+' evidence leads',inner=>{
-  inner.append(node('p',research57.status),node('small','Corrections require review before submission.'));
-  if(research57.error)inner.append(node('small',research57.error));
-  for(const d of ready.slice(0,8)){const row=node('div');row.className='item';row.append(link(d.title,'/song/'+encodeURIComponent(d.id)));for(const e of d.evidence.slice(0,3)){row.append(node('p',e.field+': '+e.value+' (candidate)'));for(const id of e.sourceIds.slice(0,2))row.append(link('Source recording','/song/'+encodeURIComponent(id)),node('p'));}for(const m of (research57.checked[d.id]?.matches||[]).slice(0,2))row.append(link('MusicBrainz candidate',m.url),node('p'));inner.append(row);}
- }));
+ const ready=research57.drafts.filter(d=>factRemaining64(d).length);
+ body.append(section60('Song facts & archive',ready.length+' research leads',inner=>factReview64(inner),/^\/song\//.test(location.pathname)));
  const endless=state.badges.Endless;
  body.append(section60('WRLDle',endlessDone57()?'Complete':fmt60(endless?.current)+'/100',inner=>{
   inner.append(node('p',game55.note));for(const x of game55.hits.slice(0,5))inner.append(node('p',x.t+' · '+x.e+' · '+(x.d||'?')));
@@ -669,7 +710,7 @@ function render(){
  body.scrollTop=scroll;
 }
 
-function tick55(){discoverOwn55();healthTick60();researchTick57().catch(e=>{research57.error=String(e.message).slice(0,120);});if(Date.now()-lastGame55>=3000){lastGame55=Date.now();try{game55=readGame55();if(location.pathname.startsWith('/games/wrldle')&&!indexData&&!indexLoading)loadIndex().catch(()=>{});}catch(e){game55={active:false,clues:[],hits:[],note:'Game layout not recognized: '+e.message};}}if(Date.now()-lastRender55>=4000){lastRender55=Date.now();render();}}
+function tick55(){discoverOwn55();healthTick60();researchTick57().catch(e=>{research57.error=String(e.message).slice(0,120);});if(Date.now()-lastGame55>=3000){lastGame55=Date.now();try{game55=readGame55();if(location.pathname.startsWith('/games/wrldle')&&!indexData&&!indexLoading)loadIndex().catch(()=>{});}catch(e){game55={active:false,clues:[],hits:[],note:'Game layout not recognized: '+e.message};}}if(Date.now()-lastRender55>=4000&&!factForm64){lastRender55=Date.now();render();}}
 
 save();syncQueue();syncFilter();render();loadCatalog().then(()=>{preparePlaylists();return refreshOther();}).catch(e=>msg('Catalog: '+e.message+' · retry Start.'));
 observer=new MutationObserver(records=>{if(records.some(r=>!host.contains(r.target)))dirty=true;});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','aria-selected','aria-checked','aria-pressed']});

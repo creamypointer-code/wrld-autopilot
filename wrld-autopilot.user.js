@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      7.0.0
+// @version      7.0.1
 // @description  V7 Desktop Intelligence: configurable listening, visible-clue games, archive research and authenticated local companion.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -9,7 +9,7 @@
 // @grant        GM_setValue
 // @grant        GM_deleteValue
 // @grant        GM_notification
-// @connect      127.0.0.1
+// @connect      127.0.1.1
 // @noframes
 // @run-at       document-idle
 // @updateURL    https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js
@@ -401,7 +401,7 @@ function collect54(){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.0',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,factReview:facts64,health:health60,desktop:{connected:desktop70.connected,error:desktop70.error,version:desktop70.status?.version||null},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.1',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,factReview:facts64,health:health60,desktop:{connected:desktop70.connected,error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -458,8 +458,8 @@ function filterClues55(pool,clues){
  const key=x=>norm(x).replace(/♭/g,"b").replace(/♯/g,"#").replace(/\s+minor\b/g,"m").replace(/\s+major\b/g,"");
  return pool.filter(x=>{
   if(!x.id||!x.t||!x.full||!["released","unreleased","leaked"].includes(x.s)||/stem edit|session edit/i.test(x.ty||"")||/^untitled\b/i.test(x.t))return false;
-  const years=[x.rec,x.out].map(v=>+String(v||"").slice(0,4)).filter(y=>y>=2010&&y<=2100),m=String(x.d||"").match(/^(\d+):([0-5]\d)$/),sec=m?+m[1]*60+ +m[2]:null;
-  return clues.every(c=>!(c.title&&norm(x.t)===norm(c.title))&&(!c.era||!x.e||norm(x.e)===norm(c.era))&&(!c.status||norm(x.s==="unreleased"?"leaked":x.s)===norm(c.status))&&(!c.key||!x.key||key(x.key)===key(c.key))&&(c.year==null||!years.length||years.some(y=>c.yearDir==="up"?y>c.year:c.yearDir==="down"?y<c.year:y===c.year))&&(c.length==null||sec==null||(c.lengthDir==="up"?sec>c.length:c.lengthDir==="down"?sec<c.length:sec===c.length)));
+  const years=[x.rec].map(v=>+String(v||"").slice(0,4)).filter(y=>y>=2010&&y<=2100),m=String(x.d||"").match(/^(\d+):([0-5]\d)$/),sec=m?+m[1]*60+ +m[2]:null;
+  return clues.every(c=>!(c.title&&norm(x.t)===norm(c.title))&&(!c.era||!x.e||norm(x.e)===norm(c.era))&&(!c.status||norm(x.s==="unreleased"?"leaked":x.s)===norm(c.status))&&(!c.key||!x.key||key(x.key)===key(c.key))&&(!c.producer||!x.pr||norm(x.pr).split(/\s*,\s*/).includes(norm(c.producer))||norm(x.pr)===norm(c.producer))&&(c.year==null||!years.length||years.some(y=>c.yearDir==="up"?y>c.year:c.yearDir==="down"?y<c.year:y===c.year))&&(c.length==null||sec==null||(c.lengthDir==="up"?sec>c.length:c.lengthDir==="down"?sec<c.length:sec===c.length)));
  });
 }
 
@@ -560,7 +560,7 @@ function factReview64(inner){
   inner.append(node('h3',d.title),node('small',[d.era,d.version,d.duration,d.date].filter(Boolean).join(' · ')),node('p','Missing: '+field),link('Open exact song','/song/'+encodeURIComponent(d.id)),node('p'),link('Find official credits / session documentation','https://www.google.com/search?q='+encodeURIComponent(terms+' official credits liner notes')),node('p'),link('Find recording on MusicBrainz','https://musicbrainz.org/search?type=recording&query='+encodeURIComponent(d.title+' Juice WRLD')));
   for(const e of d.evidence.filter(e=>e.field===field)){inner.append(node('p','Unverified related-recording lead: '+e.value));for(const id of e.sourceIds.slice(0,3))inner.append(link('Related recording, not independent proof','/song/'+encodeURIComponent(id)),node('p'));}
   for(const m of (research57.checked[d.id]?.matches||[]).slice(0,3))inner.append(link('MusicBrainz candidate',m.url),node('p'));
- const localResearch=desktop70.results[d.id];if(localResearch){inner.append(node('small','Desktop research: '+localResearch.state));for(const m of localResearch.matches||[]){if(!/^https:\/\/(?:musicbrainz\.org|music\.apple\.com|itunes\.apple\.com)\//i.test(m.url))continue;inner.append(node('p',m.source+' candidate · '+(m.lengthMs?Math.round(m.lengthMs/1000)+' sec · ':'')+(m.album||'')),link('Inspect source',m.url),node('small',m.note),node('p'));}for(const e of localResearch.errors||[])inner.append(node('small',e));}
+ const localResearch=desktop70.results[d.id];if(localResearch){inner.append(node('small','Desktop research: '+localResearch.state));for(const m of localResearch.matches||[]){if(!/^https:\/\/(?:musicbrainz\.org|music\.apple\.com|itunes\.apple\.com)\//i.test(m.url))continue;inner.append(node('p',m.source+' candidate · '+(m.lengthMs?Math.round(m.lengthMs/1000)+' sec · ':'')+(m.album||'')),link('Inspect source',m.url),node('small',m.note),node('p'));for(const c of (m.credits||[]).slice(0,10))inner.append(node('small','Credit lead: '+c),node('p'));if(m.isrcs?.length)inner.append(node('small','ISRC candidates: '+m.isrcs.join(', ')));}for(const e of localResearch.errors||[])inner.append(node('small',e));}
   const tools=node('div');tools.className='v6tools';tools.append(button('Review & draft',()=>{factForm64={key,values:{}};render();}),button('Skip field',()=>{facts64.skipped[key]=Date.now();factForm64=null;save();render();}),button('Next song',()=>{facts64.selected=all[(all.indexOf(d)+1)%all.length]?.id||null;factForm64=null;save();render();}));inner.append(tools);
   if(factForm64?.key===key){
    const form=node('div');form.className='item';const v=factForm64.values;
@@ -599,8 +599,8 @@ function readGame55(){
   if(era.match){const e=Object.keys(eraNames).find(k=>norm(k)===norm(era.t)||norm(eraNames[k])===norm(era.t));if(e)c.era=e;}
   if(yr&&(year.match||year.dir)){c.year=+yr[0];c.yearDir=year.dir;}
   if(time&&(len.match||len.dir)){c.length=+time[1]*60+ +time[2];c.lengthDir=len.dir;}
-  if(mkey.match)c.key=mkey.t;
-  if(status.match&&/\b(released|leaked)\b/i.test(status.t))c.status=status.t.match(/\b(released|leaked)\b/i)[0].toLowerCase();clues.push(c);
+  if(mkey.match)c.key=mkey.t;if(producer.match&&producer.t&&!/unknown|\?|none|n\/a/i.test(producer.t)&&!producer.t.includes(','))c.producer=producer.t.trim();
+  if(status.match&&/\b(released|leaked|unreleased)\b/i.test(status.t)){const v=status.t.match(/\b(released|leaked|unreleased)\b/i)[0].toLowerCase();c.status=v==='unreleased'?'leaked':v;}clues.push(c);
  }
  const seen=new Set(),hits=filterClues55(indexData||[],clues).filter(x=>{const k=norm(x.t);if(seen.has(k))return false;seen.add(k);return true;});
  if(!clues.length){const i=hits.findIndex(x=>norm(x.t)==='robbery');if(i>0)hits.unshift(...hits.splice(i,1));}
@@ -617,7 +617,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='7.0.0', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='7.0.1', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -647,7 +647,7 @@ function noteIncident60(code,message){
 }
 async function checkUpdate60(force=false){
  if(state.dead||updateBusy60||(!force&&(!prefs.update70||Date.now()-updateAttempt60<15*60000)))return;
- if(desktopToken70&&desktop70.connected){if(force)await desktopRequest70('update','POST').catch(()=>{});await desktopTick70(true);return;}
+ if(desktopToken70&&desktop70.connected){updateAttempt60=Date.now();if(force)await desktopRequest70('update','POST').catch(()=>{});await desktopTick70(true);return;}
  updateBusy60=true;updateAttempt60=Date.now();
  try{
   const r=await fetch(UPDATE60,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
@@ -697,7 +697,7 @@ function scoreGoal70(b,mode,now){
  return fraction*100+fresh*100+(relevant?25:0)+(c!==null&&t!==null&&t-c===1?20:0);
 }
 
-const DESKTOP70='http://127.0.0.1:18779';
+const DESKTOP70='http://127.0.1.1:18779';
 let desktopToken70='';try{if(typeof GM_getValue==='function')desktopToken70=String(GM_getValue('wrld-desktop-key',''));}catch{}
 if(!/^[a-f0-9]{64}$/i.test(desktopToken70))desktopToken70='';
 const desktop70={connected:false,busy:false,checked:0,error:'',status:null,results:{},researchAt:0};
@@ -732,7 +732,7 @@ function exportTarget70(){const snap=collect54();downloadJSON('wrld-targeted-'+n
 function setting70(root,label,key){const l=node('label');l.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0';const c=node('input');c.type='checkbox';c.checked=!!prefs[key];c.onchange=()=>{prefs[key]=c.checked;save();render();};l.append(c,document.createTextNode(label));root.append(l);}
 function select70(root,label,items,current,change){const l=node('label',label),el=node('select');el.style.cssText='display:block;width:100%;padding:7px;background:#19191f;color:inherit;border:1px solid #ffffff25;border-radius:8px;margin:6px 0 10px';for(const [value,text] of items){const o=node('option',text);o.value=value;el.append(o);}el.value=current;el.onchange=()=>change(el.value);l.append(el);root.append(l);return el;}
 function renderSettings70(root){
- select70(root,'Listening priority',[['achievement','Smart priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']],prefs.mode,v=>{prefs.mode=v;save();render();});
+ select70(root,'Listening priority',[['achievement','Smart priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery'],['cards','Card goal planning'],['research','Archive goal planning']],prefs.mode,v=>{prefs.mode=v;save();render();});
  select70(root,'Era selection',[['auto','Automatic era rotation'],...Object.entries(eraNames)],prefs.eraFocus70,v=>{prefs.eraFocus70=v;era56.target=null;era56.emptyUntil={};save();render();});
  select70(root,'Level milestone',[['400','Official 999 rank (level 400)'],['999','Personal level 999 goal']],String(prefs.levelGoal70),v=>{prefs.levelGoal70=Number(v);save();render();});
  select70(root,'Theme',[['midnight','Midnight purple'],['oled','OLED black'],['gold','999 gold'],['crimson','Crimson']],prefs.theme70,v=>{prefs.theme70=v;save();render();});
@@ -741,21 +741,41 @@ function renderSettings70(root){
 }
 function renderDesktop70(root){
  root.append(node('p',desktop70.connected?'Connected to desktop V'+desktop70.status.version:desktopToken70?'Not connected: '+(desktop70.error||'checking'):'Not paired'),link('Open local Desktop dashboard',DESKTOP70+'/'),node('p','Pairing key is stored separately in Tampermonkey and never included in diagnostic exports.'));
- if(!desktopToken70){const i=node('input');i.type='password';i.placeholder='Paste desktop pairing key';i.autocomplete='off';i.style.cssText='width:100%;padding:8px;background:#19191f;color:inherit;border:1px solid #ffffff25;border-radius:8px';const feedback=node('small');root.append(i,button('Pair desktop',()=>{const key=i.value.trim();i.value='';if(!/^[a-f0-9]{64}$/i.test(key)||typeof GM_setValue!=='function'){feedback.textContent='A 64-character key and Tampermonkey are required.';return;}try{GM_setValue('wrld-desktop-key',key);desktopToken70=key;desktopTick70(true).finally(render);}catch(e){feedback.textContent='Could not store pairing key.';}}),feedback);}
+ if(!desktopToken70){const feedback=node('small');root.append(button('Pair desktop',()=>{const key=String(window.prompt('Paste the 64-character pairing key from WRLD Desktop. Never share it in chat.','')||'').trim();if(!/^[a-f0-9]{64}$/i.test(key)||typeof GM_setValue!=='function'){feedback.textContent='A valid pairing key and Tampermonkey are required.';return;}try{GM_setValue('wrld-desktop-key',key);desktopToken70=key;desktopTick70(true).finally(render);}catch(e){feedback.textContent='Could not store pairing key.';}}),feedback);}
  else{root.append(button('Reconnect',()=>desktopTick70(true).finally(render)),button('Unpair',()=>{try{GM_deleteValue('wrld-desktop-key');}catch{}desktopToken70='';desktop70.connected=false;desktop70.status=null;desktop70.results={};prefs.desktopResearch70=false;prefs.desktopShare70=false;save();render();}));}
  setting70(root,'Share only aggregate profile and queue statistics with desktop','desktopShare70');setting70(root,'Use desktop public metadata research (released songs)','desktopResearch70');
  if(desktop70.status)root.append(node('small',desktop70.status.historyCount+' local snapshots · '+desktop70.status.researchCount+' research records'));
 }
+
+function cardMenu71(root){
+ const owned=Object.values(bench.ownCards||{}),plans=cardPlans53();
+ root.append(node('p',owned.length+' individually observed own cards · '+plans.length+' discovery candidates'),link('Open native collection','/collection'),node('small','A card missing from this partial snapshot may already be owned. No official missing-card inventory is assumed.'));
+ const counts={};for(const c of owned){const k=c.rarity||'unknown';counts[k]=(counts[k]||0)+1;}for(const [k,n] of Object.entries(counts))root.append(node('p',k+' · '+n));
+ root.append(button('Capture visible profile/cards',()=>{captureBench53(true);collectCardDetail54();render();}),node('h3','Potential collection discoveries'));
+ for(const x of plans.slice(0,12)){root.append(x.s?link(x.title,'/song/'+encodeURIComponent(x.s.id)):node('b',x.title),node('small',[x.era,x.rarity,x.plays==null?'Official play count not observed':x.plays+' official plays observed'].filter(Boolean).join(' · ')),node('p'));}
+ if(!plans.length)root.append(node('small','Open your collection or a public profile’s card details to collect evidence.'));
+}
+let manualClues71={era:'',year:'',length:'',key:'',producer:'',exclude:''},manualHits71=null;
+function manualPractice71(root){
+ const d=node('details');d.append(node('summary','Manual WRLDle practice filters'));const inner=node('div');inner.append(node('small','Use catalog facts and clues you already know. Unknown fields remain possible; no game submission.'));
+ const era=select70(inner,'Known era',[['','Unknown'],...Object.entries(eraNames)],manualClues71.era,v=>manualClues71.era=v);
+ const field=(k,label,placeholder)=>{const l=node('label',label),i=node('input');i.placeholder=placeholder;i.value=manualClues71[k];i.style.cssText='width:100%;display:block;padding:6px;background:#19191f;color:inherit;border:1px solid #ffffff25;border-radius:7px;margin:4px 0 8px';i.oninput=()=>manualClues71[k]=i.value;l.append(i);inner.append(l);};
+ for(const [k,n,p] of [['year','Recording year','2018'],['length','Exact duration','3:12'],['key','Musical key','F# minor'],['producer','Known producer','Producer name'],['exclude','Excluded titles (comma separated)','Robbery, Fast']])field(k,n,p);
+ inner.append(button('Filter public catalog',async()=>{try{const pool=await loadIndex(),f=manualClues71,year=/^20\d{2}$/.test(f.year)?+f.year:null,m=f.length.match(/^(\d+):([0-5]\d)$/),length=m?+m[1]*60+ +m[2]:null,c={era:f.era,year,length,key:f.key.trim(),producer:f.producer.trim()};const exclude=f.exclude.split(',').map(norm).filter(Boolean);manualHits71=filterClues55(pool,[c]).filter(x=>!exclude.includes(norm(x.t))).slice(0,40);const list=inner.querySelector('.wrld-practice-results');if(list){list.replaceChildren(node('p',manualHits71.length+' displayed candidates (maximum 40)'));for(const x of manualHits71)list.append(node('p',x.t+' · '+x.e+' · '+(x.d||'?')));}}catch(e){const list=inner.querySelector('.wrld-practice-results');if(list)list.textContent=String(e.message);}}));
+ const list=node('div');list.className='wrld-practice-results';if(manualHits71){list.append(node('small',manualHits71.length+' displayed candidates'));for(const x of manualHits71)list.append(node('p',x.t+' · '+x.e+' · '+(x.d||'?')));}inner.append(list);d.append(inner);root.append(d);
+}
+
 function practiceNew70(){const songs=catalog.filter(x=>x.duration>0&&!/session|stem/i.test(x.version||''));if(songs.length<2)return null;const a=songs[Math.floor(Math.random()*songs.length)];const b=songs.find(x=>x.id!==a.id&&Math.abs(x.duration-a.duration)>10);return b?{a,b}:null;}
 function renderGameMenu70(root){root.append(node('p','WRLDle Unlimited · visible public clues only'),node('small',game55.note),link('Open WRLDle','/games/wrldle'));for(const x of game55.hits.slice(0,8))root.append(node('p',x.t+' · '+x.e+' · '+(x.d||'?')));root.append(node('small','Candidates are not guaranteed answers. Submit guesses yourself.'),node('h3','HiLo-style offline practice'),node('small','Compare recording durations using public catalog data. This is not a live HiLo match or play-count prediction.'));
  if(!practice70)practice70=practiceNew70();if(practice70){const {a,b}=practice70;const answer=x=>{if(practiceResult70)return;const right=a.duration>b.duration?a:b;practiceResult70=(x.id===right.id?'Correct. ':'Not quite. ')+a.title+' '+a.duration+'s · '+b.title+' '+b.duration+'s';render();};root.append(node('p','Which recording is longer?'),button(a.title,()=>answer(a)),button(b.title,()=>answer(b)),node('p',practiceResult70),button('Next practice round',()=>{practice70=practiceNew70();practiceResult70='';render();}));}
- root.append(node('h3','Competitive games'),node('p','Practice and post-match review only unless live assistance is explicitly permitted. No automatic submissions or hidden-answer extraction.'));
+ manualPractice71(root);root.append(node('h3','Competitive games'),node('p','Practice and post-match review only unless live assistance is explicitly permitted. No automatic submissions or hidden-answer extraction.'));
 }
 function playlistStudio70(root){
- const era=select70(root,'Era',[['all','All eras'],...Object.entries(eraNames)],'all',()=>{}),status=select70(root,'Recording type',[['all','Released and unreleased'],['released','Released'],['leaked','Unreleased']],'all',()=>{}),length=select70(root,'Duration',[['all','Any length'],['short','Under 3 minutes'],['long','4 minutes or longer']],'all',()=>{}),count=select70(root,'Size',[['15','15 tracks'],['25','25 tracks'],['50','50 tracks'],['100','100 tracks']],'25',()=>{});
+ const draft=progress.playlistStudio70 ||= {era:'all',status:'all',length:'all',count:'25'};const set=(k,v)=>{draft[k]=v;save();};const era=select70(root,'Era',[['all','All eras'],...Object.entries(eraNames)],draft.era,v=>set('era',v)),status=select70(root,'Recording type',[['all','Released and unreleased'],['released','Released'],['leaked','Unreleased']],draft.status,v=>set('status',v)),length=select70(root,'Duration',[['all','Any length'],['short','Under 3 minutes'],['long','4 minutes or longer']],draft.length,v=>set('length',v)),count=select70(root,'Size',[['15','15 tracks'],['25','25 tracks'],['50','50 tracks'],['100','100 tracks']],draft.count,v=>set('count',v));
  root.append(button('Create playlist draft',()=>{const songs=distinctTracks(catalog.filter(x=>(era.value==='all'||x.era===era.value)&&(status.value==='all'||x.status===status.value)&&(length.value==='all'||length.value==='short'&&x.duration>0&&x.duration<180||length.value==='long'&&x.duration>=240))).sort((a,b)=>hashText(a.id+'|studio')-hashText(b.id+'|studio')).slice(0,+count.value);if(!songs.length){msg('No tracks match those playlist filters.');return;}downloadPlan({name:'WRLD Studio '+era.value+' '+status.value+' '+length.value,songs});}),node('small','Draft file only. Review native playlist import matches before creating.'));
 }
 function applyTheme70(){const palette={midnight:['#111116','#b4a0ff'],oled:['#050506','#d2c7ff'],gold:['#14120f','#e9c46a'],crimson:['#160f15','#ff91ac']};const [bg,accent]=palette[prefs.theme70]||palette.midnight;panel.style.background=bg;host.style.setProperty('--accent',accent);panel.style.setProperty('--accent',accent);}
+const themeStyle71=node('style','.bar i{background:var(--accent)!important}.v6mission{border-color:var(--accent)}.v6dot.ok{box-shadow:0 0 8px var(--accent)}');sh.append(themeStyle71);
 function renderHistory70(root,record){const h=record?.history||[],first=h[0]?.stats,last=h.at(-1)?.stats;root.append(node('p',h.length+' observed profile snapshots'));for(const [k,n] of [['level','Level'],['plays','Plays'],['minutes','Minutes'],['cards','Cards']])if(Number.isFinite(first?.[k])&&Number.isFinite(last?.[k]))root.append(node('p',n+': '+fmt60(first[k])+' → '+fmt60(last[k])+' ('+(last[k]-first[k]>=0?'+':'')+(last[k]-first[k])+')'));for(const x of h.slice(-5).reverse())root.append(node('small',new Date(x.at).toLocaleString()+' · level '+fmt60(x.stats?.level)+' · rank '+fmt60(x.stats?.rank)));root.append(node('p','Changes are observed snapshots, not estimates or guaranteed XP.'));
 }
 
@@ -799,6 +819,7 @@ function render(){
  const endless=state.badges.Endless;
  body.append(section60('Game intelligence',endlessDone57()?'Endless complete':fmt60(endless?.current)+'/100',renderGameMenu70,location.pathname.startsWith('/games/')));
  body.append(section60('Profile history',(record?.history?.length||0)+' snapshots',inner=>renderHistory70(inner,record)));
+ body.append(section60('Card collection',Object.keys(bench.ownCards).length+' observed',cardMenu71));
  body.append(section60('Playlist studio','Custom drafts',playlistStudio70));
  body.append(section60('Library & collection',other.plans.length+' drafts',inner=>{
   inner.append(node('p',Object.keys(bench.ownCards).length+' individually observed owned cards · '+Object.keys(bench.grails).length+' observed grail records'),node('p',other.plans.length+' prepared playlist drafts'),node('small','Partial observations; no automatic account changes claimed.'));

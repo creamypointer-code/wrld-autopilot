@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      7.0.11
+// @version      7.0.12
 // @description  V7 Desktop Intelligence: configurable listening, visible-clue games, archive research and authenticated local companion.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.11'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.12'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -540,7 +540,7 @@ function collect54(){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.11',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.12',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,editRegistry:editLog712,factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -688,17 +688,69 @@ function matchMB57(lead,records){
 const research57=progress.research57 ||= {checked:{},drafts:[],at:0,lastLookup:0,error:'',status:'Waiting for catalog'};
 research57.checked ||= {};research57.drafts ||= [];
 let researchBusy57=false,researchCatalog57=null;
+
+const editLog712=progress.editLog712 ||= {entries:{},scanned:0,at:0};
+editLog712.entries ||= {};
+const editFields712=[['pr','Producer'],['bpm','BPM'],['key','Musical key'],['d','Duration'],['rec','Recording date']];
+function missingFields712(x){
+ return editFields712.filter(([k])=>x[k]==null||!String(x[k]).trim()||/^(unknown|n\/a|none|untitled|-|—|\?)$/i.test(String(x[k]).trim())).map(([,name])=>name);
+}
+function reconcileEdits712(previous,pool,now){
+ const next={...previous},seen=new Set();
+ for(const x of pool){if(!x||typeof x.id!=='string'||!x.id||!x.t)continue;seen.add(x.id);
+  const fields=missingFields712(x),old=next[x.id];
+  if(!fields.length&&!old)continue;
+  const eligible=!!x.full&&['released','unreleased','leaked'].includes(x.s)&&!/\bstem edit|session edit/i.test(x.ty||'')&&!/^untitled\b/i.test(x.t);
+  next[x.id]={t:String(x.t),e:String(x.e||''),v:String(x.ty||''),s:String(x.s||''),f:fields,eligible,first:old?.first||now,last:now,present:true};
+ }
+ for(const [id,v] of Object.entries(next))if(!seen.has(id)&&v.present!==false)next[id]={...v,present:false};
+ return next;
+}
+function editState712(id,entry){
+ if(!entry.present)return 'Not in current catalog';
+ if(!entry.f.length)return 'Fields now populated';
+ if(!entry.eligible)return 'Manual inspection only';
+ const remaining=entry.f.filter(f=>!facts64.reviewed[factKey64(id,f)]&&!facts64.skipped[factKey64(id,f)]);
+ if(!remaining.length)return entry.f.some(f=>facts64.reviewed[factKey64(id,f)])?'Reviewed / deferred':'Deferred';
+ if((desktop70.results[id]?.matches||[]).length||(research57.checked[id]?.matches||[]).length||research57.drafts.find(d=>d.id===id)?.evidence?.length)return 'Source leads found';
+ return 'Needs research';
+}
+let editSearch712='',editPage712=0,editFilter712='all';
+function renderEditLog712(root){
+ const all=Object.entries(editLog712.entries),active=all.filter(([,x])=>x.present&&x.f.length),fields=active.reduce((n,[,x])=>n+x.f.length,0);
+ root.append(node('p',editLog712.scanned+' catalog entries scanned · '+active.length+' entries with missing fields · '+fields+' field opportunities'),node('small','Last scan: '+(editLog712.at?new Date(editLog712.at).toLocaleString():'not yet scanned')+' · missing fields are not verified corrections.'));
+ const q=node('input');q.placeholder='Search title, era, field or version';q.value=editSearch712;q.oninput=()=>{editSearch712=q.value;editPage712=0;draw();};root.append(q);
+ const filter=node('select');for(const [v,n] of [['all','All opportunities'],['open','Needs research / source leads'],['manual','Manual inspection only'],['history','Reviewed, deferred or no longer missing']]){const o=node('option',n);o.value=v;filter.append(o);}filter.value=editFilter712;filter.onchange=()=>{editFilter712=filter.value;editPage712=0;draw();};root.append(filter);
+ root.append(button('Export complete edit registry',()=>downloadJSON('wrld-edit-opportunities.json',{scanned:editLog712.scanned,at:editLog712.at,entries:all.map(([id,x])=>({id,title:x.t,era:x.e,version:x.v,status:x.s,missing:x.f,firstSeen:x.first,lastSeen:x.last,workflow:editState712(id,x),url:location.origin+'/song/'+encodeURIComponent(id),reviewed:x.f.filter(f=>!!facts64.reviewed[factKey64(id,f)]),deferred:x.f.filter(f=>!!facts64.skipped[factKey64(id,f)])}))})));
+ const results=node('div');root.append(results);
+ function draw(){
+  results.replaceChildren();const needle=norm(editSearch712);
+  const items=all.map(([id,x])=>({id,x,state:editState712(id,x)})).filter(({x,state})=>(!needle||norm([x.t,x.e,x.v,...x.f].join(' ')).includes(needle))&&(editFilter712==='all'||editFilter712==='open'&&['Needs research','Source leads found'].includes(state)||editFilter712==='manual'&&state==='Manual inspection only'||editFilter712==='history'&&!['Needs research','Source leads found','Manual inspection only'].includes(state))).sort((a,b)=>a.x.t.localeCompare(b.x.t));
+  const pages=Math.max(1,Math.ceil(items.length/20));editPage712=Math.min(editPage712,pages-1);
+  results.append(node('p',items.length+' matching entries · page '+(editPage712+1)+' / '+pages));
+  for(const {id,x,state:status} of items.slice(editPage712*20,editPage712*20+20)){
+   const row=node('div');row.className='item';row.append(link(x.t,'/song/'+encodeURIComponent(id)),node('small',[x.e,x.v,status].filter(Boolean).join(' · ')),node('p',x.f.join(', ')||'No longer missing tracked fields'));
+   if(x.eligible&&x.present&&research57.drafts.some(d=>d.id===id&&factRemaining64(d).length))row.append(button('Review fields',()=>{facts64.selected=id;factForm64=null;sections60.set('Song facts & archive',true);const detail=[...body.querySelectorAll('details.v6section')].find(e=>e.querySelector('summary span')?.textContent==='Song facts & archive');if(detail)detail.open=true;save();render();}));
+   results.append(row);
+  }
+  results.append(button('Previous',()=>{if(editPage712>0){editPage712--;draw();}}),button('Next',()=>{if(editPage712+1<pages){editPage712++;draw();}}));
+ }
+ draw();
+}
+
 function refreshResearch57(){
  if(!indexData?.length||researchCatalog57===indexData)return;
- researchCatalog57=indexData;research57.drafts=draftResearch57(indexData).slice(0,250);research57.at=Date.now();
+ const now=Date.now();editLog712.entries=reconcileEdits712(editLog712.entries,indexData,now);editLog712.scanned=indexData.length;editLog712.at=now;
+ researchCatalog57=indexData;research57.drafts=draftResearch57(indexData);research57.at=now;
  research57.status=research57.drafts.length+' missing-field research leads · '+research57.drafts.filter(x=>x.evidence.length).length+' with catalog cross-references';save();
 }
 async function researchTick57(){
- if(!owner||!state.enabled||state.dead||researchBusy57||!prefs.research70)return;
+ if(state.dead)return;
  refreshResearch57();
+ if(!owner||!state.enabled||researchBusy57||!prefs.research70)return;
  if(desktopToken70&&prefs.desktopResearch70){await desktopResearchTick70();return;}
  if(Date.now()-research57.lastLookup<120000)return;
- const lead=research57.drafts.find(x=>x.status==='released'&&!/demo|remix|live|edit|session/i.test(x.version)&&Date.now()-Number(research57.checked[x.id]?.at||0)>7*86400000);
+ const lead=research57.drafts.find(x=>factRemaining64(x).length&&x.status==='released'&&!/demo|remix|live|edit|session/i.test(x.version)&&Date.now()-Number(research57.checked[x.id]?.at||0)>7*86400000);
  if(!lead)return;
  researchBusy57=true;research57.lastLookup=Date.now();
  try{
@@ -863,7 +915,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='7.0.11', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='7.0.12', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -971,7 +1023,7 @@ async function desktopTick70(force=false){
 }
 async function desktopResearchTick70(){
  if(!desktop70.connected||Date.now()-desktopResearchAt70<120000)return;
- const lead=research57.drafts.find(x=>x.status==='released'&&!/\b(demo|remix|live|edit|session|instrumental|stem|alternate|remaster|acoustic)\b/i.test(x.version||'')&&(()=>{const d=desktop70.results[x.id];return !d||(!['queued','running'].includes(d.state)&&Date.now()-d.at>(d.state==='failed'?15*60000:7*86400000));})());
+ const lead=research57.drafts.find(x=>factRemaining64(x).length&&x.status==='released'&&!/\b(demo|remix|live|edit|session|instrumental|stem|alternate|remaster|acoustic)\b/i.test(x.version||'')&&(()=>{const d=desktop70.results[x.id];return !d||(!['queued','running'].includes(d.state)&&Date.now()-d.at>(d.state==='failed'?15*60000:7*86400000));})());
  if(!lead)return;desktopResearchAt70=Date.now();try{const result=await desktopRequest70('research','POST',{id:lead.id,title:lead.title,version:lead.version||'',status:'released'});desktop70.results[lead.id]=result;}catch(e){research57.error='Desktop lookup: '+String(e.message).slice(0,120);noteIncident60('desktop-research',research57.error);}
 }
 function exportTarget70(){const snap=collect54();downloadJSON('wrld-targeted-'+new Date().toISOString().slice(0,10)+'.json',{version:VERSION60,at:new Date().toISOString(),live:snap,message:clean54(state.message),incidents:health60.incidents,eraSelector:health60.eraSelector||null,desktop:{connected:desktop70.connected,error:desktop70.error,version:desktop70.status?.version||null},storageError:storageError70,events:events.slice(0,30).map(x=>({...x,message:clean54(x.message)}))});}
@@ -1065,6 +1117,7 @@ function render(){
  }));
  const ready=research57.drafts.filter(d=>factRemaining64(d).length);
  body.append(section60('Song facts & archive',ready.length+' research leads',inner=>factReview64(inner),/^\/song\//.test(location.pathname)));
+ body.append(section60('Edit opportunity registry',Object.values(editLog712.entries).filter(x=>x.present&&x.f.length).length+' entries',renderEditLog712));
  const endless=state.badges.Endless;
  body.append(section60('Game intelligence',endlessDone57()?'Endless complete':fmt60(endless?.current)+'/100',renderGameMenu70,location.pathname.startsWith('/games/')));
  body.append(section60('Profile history',(record?.history?.length||0)+' snapshots',inner=>renderHistory70(inner,record)));

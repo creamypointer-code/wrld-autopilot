@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      7.0.3
+// @version      7.0.4
 // @description  V7 Desktop Intelligence: configurable listening, visible-clue games, archive research and authenticated local companion.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.3'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.4'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -149,6 +149,7 @@ function chooseEra56(eras, sizes, recentEmpty, now, preferred, current){
 
 const era56=progress.era56 ||= {target:null,emptyUntil:{},notes:{},lastSwitch:0};
 era56.emptyUntil ||= {};era56.notes ||= {};
+if(!era56.migrated704){era56.emptyUntil={};era56.target=null;era56.migrated704=true;}
 if(!era56.migrated703){era56.emptyUntil={};era56.target=null;era56.migrated703=true;}
 if(!era56.migrated605){era56.emptyUntil={};era56.target=null;era56.migrated605=true;}
 if(!era56.migrated603){for(const e of Object.keys(era56.notes)){if(/selector not verified|option not recognized|picker not recognized|selection not verified/i.test(era56.notes[e])){delete era56.emptyUntil[e];delete era56.notes[e];}}era56.migrated603=true;}
@@ -175,28 +176,42 @@ function target56(){
  era56.target=chooseEra56(eras,sizes,era56.emptyUntil,Date.now(),closest,era56.target);
  return era56.target;
 }
+function planEraToggle704(target,entries){
+ if(!Array.isArray(entries)||!entries.length||entries.some(x=>typeof x.selected!=='boolean')||new Set(entries.map(x=>x.era)).size!==entries.length)return null;
+ const t=entries.find(x=>x.era===target);if(!t)return null;
+ if(!t.selected)return {era:target,selected:true};
+ const other=entries.find(x=>x.era!==target&&x.selected);
+ return other?{era:other.era,selected:false}:{done:true};
+}
 async function selectEra56(e){
  const p=eraPicker56();if(!p){era56.notes[e]='Era picker not recognized';noteIncident60('era-picker','Era filter control not recognized');return false;}
  if(selectedEra56(p)===e)return true;
- const canAct=()=>state.enabled&&!state.dead&&owner&&!checkPresence601()&&trackerReady();
+ const canAct=()=>state.enabled&&!state.dead&&owner&&!checkPresence601()&&trackerReady()&&!!filterChip();
  if(!canAct())return false;
  if(p.matches('select')){
   const options=[...p.options].filter(o=>eraText56(e,o.textContent));if(options.length!==1)return false;p.value=options[0].value;p.dispatchEvent(new Event('change',{bubbles:true}));
   if(!await waitFor(()=>selectedEra56(eraPicker56())===e,3000)){captureEra602(e,p);return false;}
  }else{
-  const option=()=>{const matches=[...document.querySelectorAll('[role="option"],[role="menuitemradio"],[role="menuitem"]')].filter(visible).filter(el=>labels(el).some(t=>eraText56(e,t)));return matches.length===1?matches[0]:null;};
-  if(p.getAttribute('aria-expanded')!=='true')p.click();
-  let match=await waitFor(option,3000);
-  if(!match){captureEra602(e,p);return false;}
-  if(!canAct())return false;
-  // Multi-select options are toggles: never click an already selected target.
-  if(!selectedOption73(match.getAttribute('aria-selected')))match.click();
-  let verified=await waitFor(()=>selectedEra56(eraPicker56())===e||selectedOption73(option()?.getAttribute('aria-selected')),1600);
-  if(!verified&&canAct()){
-   const next=eraPicker56();if(next&&next.getAttribute('aria-expanded')==='false'){next.click();verified=await waitFor(()=>selectedOption73(option()?.getAttribute('aria-selected')),2200);}
+  const readOptions=()=>{const out=[];for(const el of document.querySelectorAll('[role="option"]')){
+   if(!visible(el))continue;const eras=Object.keys(eraNames).filter(k=>labels(el).some(t=>eraText56(k,t)));if(eras.length!==1)continue;
+   const v=el.getAttribute('aria-selected');if(v!=='true'&&v!=='false')return null;out.push({era:eras[0],selected:v==='true',el});
+  }return out.length===Object.keys(eraNames).length&&new Set(out.map(x=>x.era)).size===out.length?out:null;};
+  const open=async()=>{const el=eraPicker56();if(!el||!canAct())return null;if(el.getAttribute('aria-expanded')!=='true')el.click();return await waitFor(readOptions,2200);};
+  const close=()=>{const el=eraPicker56();if(canAct()&&el?.getAttribute('aria-expanded')==='true')el.click();};
+  let entries=await open();if(!entries){captureEra602(e,eraPicker56()||p);close();return false;}
+  let verified=false;
+  for(let i=0;i<=Object.keys(eraNames).length;i++){
+   if(!canAct())return false;
+   if(selectedEra56(eraPicker56())===e){verified=true;break;}
+   const plan=planEraToggle704(e,entries);if(!plan)break;if(plan.done){verified=true;break;}
+   const entry=entries.find(x=>x.era===plan.era);if(!entry?.el.isConnected||!visible(entry.el))break;
+   entry.el.click();
+   if(await waitFor(()=>selectedEra56(eraPicker56())===e,350)){verified=true;break;}
+   entries=readOptions();if(!entries)entries=await open();if(!entries)break;
+   const actual=entries.find(x=>x.era===plan.era);if(actual?.selected!==plan.selected)break;
   }
-  if(!verified){captureEra602(e,eraPicker56()||p);return false;}
-  const next=eraPicker56();if(canAct()&&next?.getAttribute('aria-expanded')==='true')next.click();
+  if(!verified){captureEra602(e,eraPicker56()||p);close();return false;}
+  close();
  }
  era56.lastSwitch=Date.now();search56={key:e,tries:0,signature:'',stable:0};await sleep(550);return true;
 }
@@ -411,7 +426,7 @@ function collect54(){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.3',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,factReview:facts64,health:health60,desktop:{connected:desktop70.connected,error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.4',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -628,7 +643,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='7.0.3', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='7.0.4', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -751,7 +766,7 @@ function renderSettings70(root){
  const q=node('div');q.className='v6queue';q.append(node('span','Queue target '+state.queueTarget),button('−',()=>{state.queueTarget=Math.max(1,state.queueTarget-1);save();render();}),button('+',()=>{state.queueTarget=Math.min(50,state.queueTarget+1);save();render();}));root.append(q);
 }
 function renderDesktop70(root){
- root.append(node('p',desktop70.connected?'Connected to desktop V'+desktop70.status.version:desktopToken70?'Not connected: '+(desktop70.error||'checking'):'Not paired'),link('Open local Desktop dashboard',DESKTOP70+'/'),node('p','Pairing key is stored separately in Tampermonkey and never included in diagnostic exports.'));
+ root.append(node('p',desktop70.connected?'Connected to desktop V'+desktop70.status.version:desktopToken70?'Not connected: '+(desktop70.error||'checking'):'Not paired in Tampermonkey'),link('Open local Desktop dashboard',DESKTOP70+'/'),node('p','Pairing the local dashboard alone does not pair this website. Copy the key there, then use Pair desktop here. The key is never included in diagnostic exports.'));
  if(!desktopToken70){const feedback=node('small');root.append(button('Pair desktop',()=>{const key=String(window.prompt('Paste the 64-character pairing key from WRLD Desktop. Never share it in chat.','')||'').trim();if(!/^[a-f0-9]{64}$/i.test(key)||typeof GM_setValue!=='function'){feedback.textContent='A valid pairing key and Tampermonkey are required.';return;}try{GM_setValue('wrld-desktop-key',key);desktopToken70=key;desktopTick70(true).finally(render);}catch(e){feedback.textContent='Could not store pairing key.';}}),feedback);}
  else{root.append(button('Reconnect',()=>desktopTick70(true).finally(render)),button('Unpair',()=>{try{GM_deleteValue('wrld-desktop-key');}catch{}desktopToken70='';desktop70.connected=false;desktop70.status=null;desktop70.results={};prefs.desktopResearch70=false;prefs.desktopShare70=false;save();render();}));}
  setting70(root,'Share only aggregate profile and queue statistics with desktop','desktopShare70');setting70(root,'Use desktop public metadata research (released songs)','desktopResearch70');

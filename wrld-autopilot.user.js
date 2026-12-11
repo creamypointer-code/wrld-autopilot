@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      7.0.14
+// @version      7.0.15
 // @description  V7 Desktop Intelligence: configurable listening, visible-clue games, archive research and authenticated local companion.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.14'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.15'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -540,7 +540,7 @@ function collect54(){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.14',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ downloadJSON('wrld-autopilot-full-'+new Date().toISOString().slice(0,10)+'.json',{version:'7.0.15',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,archiveResearch:research57,editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -652,7 +652,7 @@ function filterClues55(pool,clues){
  return pool.filter(x=>{
   if(!x.id||!x.t||!x.full||!["released","unreleased","leaked"].includes(x.s)||/stem edit|session edit/i.test(x.ty||"")||/^untitled\b/i.test(x.t))return false;
   const years=[x.rec].map(v=>+String(v||"").slice(0,4)).filter(y=>y>=2010&&y<=2100),m=String(x.d||"").match(/^(\d+):([0-5]\d)$/),sec=m?+m[1]*60+ +m[2]:null;
-  return clues.every(c=>!(c.title&&norm(x.t)===norm(c.title))&&(!c.era||!x.e||norm(x.e)===norm(c.era))&&(!c.status||norm(x.s==="unreleased"?"leaked":x.s)===norm(c.status))&&(!c.key||!x.key||key(x.key)===key(c.key))&&(!c.producer||!x.pr||norm(x.pr).split(/\s*,\s*/).includes(norm(c.producer))||norm(x.pr)===norm(c.producer))&&(c.year==null||!years.length||years.some(y=>c.yearDir==="up"?y>c.year:c.yearDir==="down"?y<c.year:y===c.year))&&(c.length==null||sec==null||(c.lengthDir==="up"?sec>c.length:c.lengthDir==="down"?sec<c.length:sec===c.length)));
+  return clues.every(c=>negativeClues715(x,c)&&!(c.title&&norm(x.t)===norm(c.title))&&(!c.era||!x.e||norm(x.e)===norm(c.era))&&(!c.status||norm(x.s==="unreleased"?"leaked":x.s)===norm(c.status))&&(!c.key||!x.key||key(x.key)===key(c.key))&&(!c.producer||!x.pr||norm(x.pr).split(/\s*,\s*/).includes(norm(c.producer))||norm(x.pr)===norm(c.producer))&&(c.year==null||!years.length||years.some(y=>c.yearDir==="up"?y>c.year:c.yearDir==="down"?y<c.year:y===c.year))&&(c.length==null||sec==null||(c.lengthDir==="up"?sec>c.length:c.lengthDir==="down"?sec<c.length:sec===c.length)));
  });
 }
 
@@ -660,7 +660,61 @@ let interaction55=0,lastRender55=0,lastGame55=0,game55={active:false,clues:[],hi
 for(const kind of ['pointerdown','keydown'])document.addEventListener(kind,e=>{if(e.isTrusted)interaction55=Date.now();},{capture:true,passive:true});
 function ownProfile55(){return /^\/@[^/]+\/?$/.test(location.pathname)&&!!findControl(['Edit profile']);}
 function discoverOwn55(){if(!ownProfile55()||location.pathname==='/@profile')return;const url=new URL(location.pathname,location.origin).href;if(state.profile!==url){state.profile=url;save();}}
-function cell55(e){const t=(e?.innerText||e?.textContent||'').trim(),hint=[e?.getAttribute('aria-label'),e?.getAttribute('title'),e?.getAttribute('data-state'),e?.getAttribute('data-result')].filter(Boolean).join(' ');let match=/\b(correct|exact match|matched)\b/i.test(hint)&&!/\b(not|incorrect|no match)\b/i.test(hint);if(!match&&e){const bg=getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.map(Number);if(bg?.length>=3&&bg[1]>bg[0]*1.25&&bg[1]>bg[2]*1.05&&bg[1]>25&&(bg.length<4||bg[3]>.1))match=true;}return {t,match,dir:/↑|\b(higher|later|longer)\b/i.test(t+' '+hint)?'up':/↓|\b(lower|earlier|shorter)\b/i.test(t+' '+hint)?'down':null};}
+function colorClue715(bg,border){
+ const read=v=>String(v||'').match(/[\d.]+/g)?.map(Number);
+ for(const v of [border,bg]){const c=read(v);if(!c||c.length<3||c.length>3&&c[3]<.15)continue;const [r,g,b]=c;
+  if(g>r*1.25&&g>b*1.08&&g>24)return 'exact';
+  if(r>45&&g>35&&r>b*1.35&&g>b*1.2&&r>=g*.9&&r<=g*1.8)return 'close';
+  if(r>60&&r>g*1.6&&r>b*1.35)return 'miss';
+ }
+ const c=read(bg);return c&&c.length>=3&&(c.length===3||c[3]>.8)&&Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3))<16&&Math.max(...c.slice(0,3))>=12?'neutral':'unknown';
+}
+function cell55(e){
+ const t=(e?.innerText||e?.textContent||'').trim(),hint=[e?.getAttribute('aria-label'),e?.getAttribute('title'),e?.getAttribute('data-state'),e?.getAttribute('data-result')].filter(Boolean).join(' ');
+ let kind=/\b(not correct|incorrect|no match|wrong|miss)\b/i.test(hint)?'miss':/\b(partial|close|near|related)\b/i.test(hint)?'close':/\b(correct|exact match|matched)\b/i.test(hint)?'exact':'unknown';
+ if(kind==='unknown'&&e){const st=getComputedStyle(e);kind=colorClue715(st.backgroundColor,st.borderTopColor);if(kind==='unknown'||kind==='neutral'){for(const child of [...e.children].slice(0,5)){const cs=getComputedStyle(child),k=colorClue715(cs.backgroundColor,cs.borderTopColor);if(['exact','close','miss'].includes(k)){kind=k;break;}}}}
+ const arrows=[...e.querySelectorAll('svg,[aria-label],[title]')].slice(0,15).map(x=>[x.getAttribute('class'),x.getAttribute('aria-label'),x.getAttribute('title')].join(' ')).join(' ');
+ const signal=t+' '+hint+' '+arrows;
+ const up=/↑|\b(higher|later|longer|arrow-up|chevron-up)\b/i.test(signal),down=/↓|\b(lower|earlier|shorter|arrow-down|chevron-down)\b/i.test(signal);
+ return {t,kind,match:kind==='exact',dir:up&&!down?'up':down&&!up?'down':null};
+}
+function rowShape715(parts){
+ if(parts.length!==8&&parts.length!==9)return false;
+ const x=parts.slice(-8);
+ return !!x[0]&&/\b20\d{2}\b/.test(x[2])&&/\b\d{1,3}:[0-5]\d\b/.test(x[4])&&/\b(?:released|leaked|unreleased|unsurfaced)\b/i.test(x[6]);
+}
+function clueRows715(main){
+ const rows=[],seen=new Set();
+ const add=parts=>{if(!rowShape715(parts.map(e=>(e.innerText||e.textContent||'').trim())))return;const k=parts.slice(-8).map(e=>(e.innerText||e.textContent||'').trim()).join('|');if(!seen.has(k)){seen.add(k);rows.push(parts.slice(-8));}};
+ for(const row of main.querySelectorAll('tr,[role="row"]'))if(visible(row)){const cells=[...row.querySelectorAll('td,[role="cell"],[role="gridcell"]')];if(cells.length)add(cells);}
+ if(rows.length)return rows;
+ for(const row of main.querySelectorAll('div,li')){if(row.children.length<8||row.children.length>9||!visible(row))continue;add([...row.children]);}
+ return rows.slice(0,8);
+}
+function decodeRow715(cells){
+ const [song,era,year,producer,len,mkey,status,feature]=cells;
+ const c={title:song.t.split('\n').at(-1).trim().replace(/^\d+\s+/,'')};
+ const yr=year.t.match(/\b20\d{2}\b/),time=len.t.match(/\b(\d+):([0-5]\d)\b/);
+ const e=Object.keys(eraNames).find(k=>eraText56(k,era.t)),v=status.t.match(/\b(released|leaked|unreleased)\b/i)?.[0].toLowerCase(),st=v==='unreleased'?'leaked':v;
+ const miss=x=>x.kind==='miss';
+ if(e){if(era.match)c.era=e;else if(miss(era))c.notEra=e;}
+ if(yr&&(year.match||year.dir)){c.year=+yr[0];c.yearDir=year.match?null:year.dir;}
+ if(time&&(len.match||len.dir)){c.length=+time[1]*60+ +time[2];c.lengthDir=len.match?null:len.dir;}
+ if(mkey.match)c.key=mkey.t;else if(miss(mkey))c.notKey=mkey.t;
+ if(producer.t&&!/unknown|\?|none|n\/a/i.test(producer.t)){if(producer.match&&!producer.t.includes(','))c.producer=producer.t;else if(miss(producer)&&!producer.t.includes(','))c.notProducer=producer.t;}
+ if(st){if(status.match)c.status=st;else if(miss(status))c.notStatus=st;}
+ if(feature?.match&&/^solo$/i.test(feature.t))c.solo=true;
+ return c;
+}
+function negativeClues715(x,c){
+ const m=wrldMeta75(x),n=v=>String(v??'').normalize('NFKC').toLowerCase().trim(),key=v=>n(v).replace(/♭/g,'b').replace(/♯/g,'#').replace(/\s+minor\b/g,'m').replace(/\s+major\b/g,'');
+ if(c.notEra&&m.era===n(c.notEra))return false;
+ if(c.notStatus&&m.status===n(c.notStatus))return false;
+ if(c.notKey&&m.key&&m.key===key(c.notKey))return false;
+ if(c.notProducer&&m.producer.length===1&&m.producer[0]===n(c.notProducer))return false;
+ return true;
+}
+
 function draftResearch57(pool){
  const norm=v=>String(v??"").normalize("NFKC").toLowerCase().trim().replace(/\s+/g," ");
  const valid=v=>v!=null&&String(v).trim()&&!/^(unknown|n\/a|none|untitled|-|—|\?)$/i.test(String(v).trim());
@@ -949,11 +1003,11 @@ function fillWrld75(title){
 }
 function renderWrld75(root){
  const ranked=game55.ranked||[],best=ranked[0];root.append(node('h3','Smart Guesser'),node('small',game55.note));
- if(!best){root.append(node('p','Open Unlimited WRLDle and load the public catalog.'));return;}
+ if(!best){root.append(node('p',game55.active?'No reliable recommendation yet. Check the clue-reader status above.':'Open Unlimited WRLDle and load the public catalog.'));return;}
  root.append(node('p',game55.hits.length+' possible catalog titles · '+game55.clues.length+' clue rows'));
  const card=node('div');card.className='v6mission';card.append(node('small','RECOMMENDED GUESS'),node('h2',best.song.t),node('p',(best.candidate?'Possible answer':'Information-gain probe')+' · '+best.entropy.toFixed(2)+' estimated bits'),node('small','Estimated remaining titles after guess: '+best.expected.toFixed(1)+' · largest modeled group: '+best.worst),button('Fill guess',()=>fillWrld75(best.song.t)),button('Copy title',()=>navigator.clipboard.writeText(best.song.t).catch(()=>msg('Copy unavailable; enter the title manually.'))));root.append(card);
  for(const item of ranked.slice(1,5)){root.append(node('p',item.song.t+' · '+(item.candidate?'candidate':'probe')+' · '+item.entropy.toFixed(2)+' bits'),button('Fill '+item.song.t,()=>fillWrld75(item.song.t)));}
- root.append(node('small','Estimated clue partitions use known catalog fields. Missing metadata and unmodeled key/feature comparisons can change the result. No hidden answers or automatic submissions.'));
+ root.append(node('small','Estimated clue partitions use known catalog fields. Missing metadata, partial comparisons and feature constraints can change the result. No hidden answers or automatic submissions.'));
 }
 
 function readGame55(){
@@ -966,20 +1020,12 @@ function readGame55(){
  if(!active&&!heading)return inactive('Select Unlimited mode to enable suggestions.');
  if(endlessDone57())return inactive('Endless complete · 100-solve target reached.');
  if(/\bGot it in \d+\b/i.test(main.innerText||''))return inactive('Round complete · wait for the next round.');
- const table=[...main.querySelectorAll('table,[role="table"],[role="grid"]')].find(t=>visible(t)&&/producer/i.test(t.innerText)&&/length/i.test(t.innerText)&&/era/i.test(t.innerText)),clues=[];
- if(table)for(const row of table.querySelectorAll('tr,[role="row"]')){
-  const cells=[...row.querySelectorAll('td,[role="cell"],[role="gridcell"]')];if(cells.length!==8&&cells.length!==9)continue;
-  const [song,era,year,producer,len,mkey,status]=cells.slice(-8).map(cell55);if(!song.t||!year.t||!len.t)continue;
-  const yr=year.t.match(/\b20\d{2}\b/),time=len.t.match(/\b(\d+):([0-5]\d)\b/),c={title:song.t.split('\n').at(-1).trim()};
-  if(era.match){const e=Object.keys(eraNames).find(k=>norm(k)===norm(era.t)||norm(eraNames[k])===norm(era.t));if(e)c.era=e;}
-  if(yr&&(year.match||year.dir)){c.year=+yr[0];c.yearDir=year.dir;}
-  if(time&&(len.match||len.dir)){c.length=+time[1]*60+ +time[2];c.lengthDir=len.dir;}
-  if(mkey.match)c.key=mkey.t;if(producer.match&&producer.t&&!/unknown|\?|none|n\/a/i.test(producer.t)&&!producer.t.includes(','))c.producer=producer.t.trim();
-  if(status.match&&/\b(released|leaked|unreleased)\b/i.test(status.t)){const v=status.t.match(/\b(released|leaked|unreleased)\b/i)[0].toLowerCase();c.status=v==='unreleased'?'leaked':v;}clues.push(c);
- }
+ const rows715=clueRows715(main),clues=rows715.map(row=>decodeRow715(row.map(cell55)));
+ const guessMatch=(main.innerText||'').match(/\bGuess\s+([1-8])\s+of\s+8\b/i),expected=guessMatch?+guessMatch[1]-1:null;
+ if(expected!==null&&expected!==clues.length)return {active:true,clues,hits:[],ranked:[],note:'Detected '+clues.length+' of '+expected+' completed guesses. No recommendation until all visible rows are recognized. Export the WRLDle interface for selector debugging.'};
  const seen=new Set(),hits=filterClues55(indexData||[],clues).filter(x=>{const k=norm(x.t);if(seen.has(k))return false;seen.add(k);return true;});
  const ranked=wrldRankCached75(indexData||[],hits,clues);
- return {active:true,clues,hits,ranked,note:!table?'No recognized clue table; opening guess based on public catalog.':!indexData?'Waiting for catalog.':!hits.length?'No candidates; check clue interpretation.':clues.length+' guess rows · '+hits.length+' possible catalog titles.'};
+ return {active:true,clues,hits,ranked,note:!indexData?'Waiting for catalog.':!hits.length?'No candidates; check clue interpretation.':clues.length+' guess rows · '+hits.length+' possible catalog titles.'};
 }
 function import55(){const f=node('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{
  if(!f.files?.[0]||f.files[0].size>25000000)throw Error('Choose a diagnostic JSON under 25 MB.');
@@ -992,7 +1038,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='7.0.14', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='7.0.15', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;

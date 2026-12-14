@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      8.0.9
+// @version      8.0.10
 // @description  V8 Adaptive Intelligence: local outcome learning, listening assistance, reviewed archive research and optional desktop.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V8.0.9'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V8.0.10'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -625,7 +625,7 @@ function numberedExport719(kind,data){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- numberedExport719('full',{version:'8.0.9',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,filterRecovery:{...filter809},blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,archiveScanner:{...scrape733},sessionAudit:{pages:audit802.pages,approvalActivity:approvalAccount802()||{}},autoLearn:{records:learn800.records,samples:learn800.samples,status:learn800.status,focus:prefs.focus800},editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note,stage:wrldStatus803,history:wrldHistory803,roundLimit:wrldLimit803},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ numberedExport719('full',{version:'8.0.10',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,filterRecovery:{...filter809},hiloPractice:{...hilo810},blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,archiveScanner:{...scrape733},sessionAudit:{pages:audit802.pages,approvalActivity:approvalAccount802()||{}},autoLearn:{records:learn800.records,samples:learn800.samples,status:learn800.status,focus:prefs.focus800},editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note,stage:wrldStatus803,history:wrldHistory803,roundLimit:wrldLimit803},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -1354,7 +1354,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='8.0.9', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='8.0.10', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -1699,7 +1699,111 @@ function renderAutoWrld725(root){
  });
  root.append(history);
 }
-function renderGameMenu70(root){renderAutoWrld725(root);root.append(node('p','WRLDle '+(game55.mode==='daily'?'Daily':game55.mode==='unlimited'?'Unlimited':'Daily / Unlimited')+' · visible public clues only'),node('small',game55.note),link('Open WRLDle','/games/wrldle'));renderWrld75(root);root.append(node('small','Candidates are not guaranteed answers. Daily and competitive guesses remain manual.'),node('h3','HiLo-style offline practice'),node('small','Compare recording durations using public catalog data. This is not a live HiLo match or play-count prediction.'));
+
+const hilo810=progress.hilo810 ||= {songs:[],learned:{},at:0,best:0,right:0,attempts:0};
+hilo810.songs=Array.isArray(hilo810.songs)?hilo810.songs.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Number.isSafeInteger(x.plays)&&x.plays>0).slice(0,150):[];
+hilo810.learned=hilo810.learned&&typeof hilo810.learned==='object'&&!Array.isArray(hilo810.learned)?hilo810.learned:{};
+const hiLocal810={pair:null,streak:0,auto:false,busy:false,status:'Load public play-count chart',last:0,remaining:0,reveal:''};
+function exactPlays810(value){
+ const m=String(value??'').trim().match(/^([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)\s+plays(?:\s+everywhere)?(?:\s*:.*)?$/i);
+ if(!m)return null;const n=Number(m[1].replace(/,/g,''));return Number.isSafeInteger(n)&&n>0?n:null;
+}
+function parseChart810(doc){
+ const main=doc.querySelector('main')||doc.body;
+ const records=new Map(),conflicts=new Set();
+ for(const a of main.querySelectorAll('a[href*="/song/"]')){
+  const id=idFrom(a.getAttribute('href'));const title=String(a.textContent||'').trim();
+  if(!id||!title||title.length>200)continue;
+  for(let p=a.parentElement,depth=0;p&&p!==main&&depth<7;p=p.parentElement,depth++){
+   const ids=new Set([...p.querySelectorAll('a[href*="/song/"]')].map(el=>idFrom(el.getAttribute('href'))).filter(Boolean));
+   if(ids.size!==1||!ids.has(id))break;
+   const values=new Set();
+   for(const e of [p,...p.querySelectorAll('[title],[aria-label]')]){
+    for(const attr of ['title','aria-label']){const n=exactPlays810(e.getAttribute(attr));if(n)values.add(n);}
+   }
+   for(const line of String(p.textContent||'').split('\n')){const n=exactPlays810(line);if(n)values.add(n);}
+   if(values.size!==1){if(values.size>1)break;continue;}
+   const plays=[...values][0],old=records.get(id);if(old&&old.plays!==plays)conflicts.add(id);else if(!old)records.set(id,{id,title,plays});break;
+  }
+ }
+ return [...records.values()].filter(x=>!conflicts.has(x.id)).slice(0,150);
+}
+async function refreshHi810(){
+ if(hiLocal810.busy)return;
+ if(Date.now()-Number(hilo810.lastAttempt||0)<15*60000){hiLocal810.status='Chart refresh cooldown: 15 minutes between requests';render();return;}
+ hiLocal810.auto=false;hiLocal810.busy=true;hilo810.lastAttempt=Date.now();save();hiLocal810.status='Reading public Everywhere chart…';render();
+ try{
+  const res=await fetch(location.origin+'/charts/everywhere',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const doc=new DOMParser().parseFromString(await res.text(),'text/html'),songs=parseChart810(doc);
+  if(songs.length<2)throw Error('Could not verify exact totals in chart HTML');
+  hilo810.songs=songs;hilo810.at=Date.now();hiLocal810.pair=null;hiLocal810.streak=0;hiLocal810.reveal='';
+  hiLocal810.status=songs.length+' exact public totals loaded';save();
+ }catch(e){hiLocal810.status='Chart unavailable: '+String(e.message||e).slice(0,100)+' · open Everywhere chart and capture visible rows.';}
+ finally{hiLocal810.busy=false;render();}
+}
+function captureHi810(){
+ if(location.pathname.replace(/\/$/,'')!=='/charts/everywhere'){hiLocal810.status='Open the Everywhere chart first';render();return;}
+ const songs=parseChart810(document);
+ if(songs.length<2){hiLocal810.status='No verifiable chart totals found';render();return;}
+ hiLocal810.auto=false;hilo810.songs=songs;hilo810.at=Date.now();hiLocal810.pair=null;hiLocal810.streak=0;hiLocal810.reveal='';hiLocal810.status=songs.length+' visible chart entries captured';save();render();
+}
+function hiPair810(songs,previous=null,random=Math.random){
+ const usable=songs.filter(x=>x&&Number.isSafeInteger(x.plays)&&x.plays>0);
+ if(usable.length<2)return null;
+ const a=previous&&usable.find(x=>x.id===previous.id)||usable[Math.floor(random()*usable.length)];
+ const choices=usable.filter(x=>x.id!==a.id&&x.plays!==a.plays);
+ if(!choices.length)return null;
+ return {a,b:choices[Math.floor(random()*choices.length)]};
+}
+function hiGuess810(pair,learned){
+ if(!pair)return null;
+ const known=Object.prototype.hasOwnProperty.call(learned,pair.b.id)?learned[pair.b.id]:null;
+ if(Number.isSafeInteger(known)&&known>0)return {choice:known>pair.a.plays?'higher':'lower',basis:'Learned prior revealed total'};
+ const values=Object.values(learned).filter(x=>Number.isSafeInteger(x)&&x>0).sort((a,b)=>a-b);
+ if(!values.length)return {choice:'lower',basis:'No learned comparison yet'};
+ const median=values[Math.floor(values.length/2)];
+ return {choice:median>pair.a.plays?'higher':'lower',basis:'Estimated from observed median'};
+}
+function hiLearn810(learned,pair){
+ return Object.fromEntries(Object.entries({...learned,[pair.a.id]:pair.a.plays,[pair.b.id]:pair.b.plays}).slice(-200));
+}
+function answerHi810(choice,basis='Manual practice'){
+ const pair=hiLocal810.pair;if(!pair||!['higher','lower'].includes(choice))return;
+ const right=(pair.b.plays>pair.a.plays?'higher':'lower')===choice;
+ hilo810.attempts=(Number(hilo810.attempts)||0)+1;
+ if(right){hilo810.right=(Number(hilo810.right)||0)+1;hiLocal810.streak++;hilo810.best=Math.max(Number(hilo810.best)||0,hiLocal810.streak);}else hiLocal810.streak=0;
+ hilo810.learned=hiLearn810(hilo810.learned,pair);
+ hiLocal810.reveal=(right?'Correct':'Miss')+' · '+pair.b.title+' had '+pair.b.plays.toLocaleString()+' plays · '+basis;
+ hiLocal810.pair=hiPair810(hilo810.songs,right?pair.b:null);
+ if(hiLocal810.auto&&--hiLocal810.remaining<=0){hiLocal810.auto=false;hiLocal810.status='Local auto practice complete';}
+ save();render();
+}
+function hiTick810(){
+ if(!hiLocal810.auto)return;
+ if(state.dead||cleanTab723!=='games'||location.pathname.replace(/\/$/,'')!=='/games/hilo'||checkPresence601()){hiLocal810.auto=false;return;}
+ if(Date.now()-hiLocal810.last<2000)return;hiLocal810.last=Date.now();
+ if(!hiLocal810.pair)hiLocal810.pair=hiPair810(hilo810.songs);
+ const guess=hiGuess810(hiLocal810.pair,hilo810.learned);if(!guess){hiLocal810.auto=false;return;}
+ answerHi810(guess.choice,guess.basis);
+}
+function renderHi810(root){
+ const p=node('div');p.className='v6mission';
+ p.append(node('h3','Auto HiLo · local practice'),node('small','Real cross-platform public play counts. Local practice only; no native game submissions, XP or leaderboard changes.'),node('p',hiLocal810.status),node('small',hilo810.songs.length+' songs · '+Object.keys(hilo810.learned).length+' learned totals'+(hilo810.at?' · chart '+new Date(hilo810.at).toLocaleDateString():'')));
+ p.append(button(hiLocal810.busy?'Loading…':'Load public play counts',refreshHi810),link('Open Everywhere chart','/charts/everywhere'));
+ if(location.pathname.replace(/\/$/,'')==='/charts/everywhere')p.append(button('Capture visible chart',captureHi810));
+ if(!hiLocal810.pair)hiLocal810.pair=hiPair810(hilo810.songs);
+ if(hiLocal810.pair){const {a,b}=hiLocal810.pair;const g=node('div');g.className='v6grid';
+  for(const [song,n] of [[a,a.plays.toLocaleString()],[b,'?']]){const c=node('div');c.className='v6metric';c.append(node('small',song.title),node('strong',n),node('small','Plays everywhere'));g.append(c);}
+  p.append(g,node('p','Is '+b.title+' higher or lower?'));
+  const controls=node('div');controls.className='v6tools';for(const c of ['higher','lower']){const x=button(c==='higher'?'↑ Higher':'↓ Lower',()=>answerHi810(c));x.disabled=hiLocal810.auto;controls.append(x);}p.append(controls);
+  p.append(button(hiLocal810.auto?'Stop local autoplay':'Start local autoplay (50 guesses)',()=>{if(hiLocal810.auto){hiLocal810.auto=false;hiLocal810.status='Local autoplay stopped';}else{if(location.pathname.replace(/\/$/,'')!=='/games/hilo'){hiLocal810.status='Open HiLo to run local practice';render();return;}hiLocal810.auto=true;hiLocal810.remaining=50;hiLocal810.last=0;hiLocal810.status='Local auto practice running';}render();}),node('small',hiLocal810.reveal));
+ }
+ p.append(node('p','Local streak: '+hiLocal810.streak+' · Best: '+(hilo810.best||0)+' · Accuracy: '+(hilo810.attempts?Math.round(100*hilo810.right/hilo810.attempts)+'%':'—')),node('small',hiLocal810.auto?hiLocal810.remaining+' local guesses left':'Learns from revealed local answers, not hidden game state.'),button('Export HiLo memory',()=>downloadJSON('wrld-hilo-practice.json',{version:VERSION60,...hilo810})));
+ root.append(p);
+}
+
+function renderGameMenu70(root){const isHi=location.pathname.replace(/\/$/,'')==='/games/hilo';if(isHi||location.pathname==='/charts/everywhere'){renderHi810(root);return;}renderAutoWrld725(root);root.append(node('p','WRLDle '+(game55.mode==='daily'?'Daily':game55.mode==='unlimited'?'Unlimited':'Daily / Unlimited')+' · visible public clues only'),node('small',game55.note),link('Open WRLDle','/games/wrldle'));renderWrld75(root);root.append(node('small','Candidates are not guaranteed answers. Daily and competitive guesses remain manual.'),node('h3','HiLo'),link('Open Auto HiLo local practice','/games/hilo'),node('small','Uses public play-count charts; practice streaks remain local.'),node('h3','Duration practice'));
  if(!practice70)practice70=practiceNew70();if(practice70){const {a,b}=practice70;const answer=x=>{if(practiceResult70)return;const right=a.duration>b.duration?a:b;practiceResult70=(x.id===right.id?'Correct. ':'Not quite. ')+a.title+' '+a.duration+'s · '+b.title+' '+b.duration+'s';render();};root.append(node('p','Which recording is longer?'),button(a.title,()=>answer(a)),button(b.title,()=>answer(b)),node('p',practiceResult70),button('Next practice round',()=>{practice70=practiceNew70();practiceResult70='';render();}));}
  manualPractice71(root);root.append(node('h3','Competitive games'),node('p','Other competitive games: practice and post-match review only. Unlimited autoplay is opt-in; Daily and competitive guesses remain manual. Follow site rules.'));
 }
@@ -2320,7 +2424,7 @@ function renderAudit802(root){
  root.append(panel);
 }
 
-function tick55(){captureAudit802();loadLearn800();observeStats800();flushLearn800();manualTick800().catch(e=>msg(String(e.message||e)));pendingFill725().catch(e=>msg('Pending fill: '+e.message));autoWrldTick725().catch(e=>stopWrld725(String(e.message||e)));discoverOwn55();desktopTick70().catch(()=>{});healthTick60();archiveScan733().catch(e=>{scrape733.status=String(e.message||e).slice(0,120);});researchTick57().catch(e=>{research57.error=String(e.message).slice(0,120);});if(Date.now()-lastGame55>=3000){lastGame55=Date.now();try{game55=readGame55();if(location.pathname.startsWith('/games/wrldle')&&!indexData&&!indexLoading)loadIndex().catch(()=>{});}catch(e){game55={active:false,clues:[],hits:[],note:'Game layout not recognized: '+e.message};}}if(Date.now()-lastRender55>=(prefs.performance70?12000:4000)){lastRender55=Date.now();render();}}
+function tick55(){hiTick810();captureAudit802();loadLearn800();observeStats800();flushLearn800();manualTick800().catch(e=>msg(String(e.message||e)));pendingFill725().catch(e=>msg('Pending fill: '+e.message));autoWrldTick725().catch(e=>stopWrld725(String(e.message||e)));discoverOwn55();desktopTick70().catch(()=>{});healthTick60();archiveScan733().catch(e=>{scrape733.status=String(e.message||e).slice(0,120);});researchTick57().catch(e=>{research57.error=String(e.message).slice(0,120);});if(Date.now()-lastGame55>=3000){lastGame55=Date.now();try{game55=readGame55();if(location.pathname.startsWith('/games/wrldle')&&!indexData&&!indexLoading)loadIndex().catch(()=>{});}catch(e){game55={active:false,clues:[],hits:[],note:'Game layout not recognized: '+e.message};}}if(Date.now()-lastRender55>=(prefs.performance70?12000:4000)){lastRender55=Date.now();render();}}
 
 save();syncQueue();syncFilter();render();loadCatalog().then(()=>{preparePlaylists();return refreshOther();}).catch(e=>msg('Catalog: '+e.message+' · retry Start.'));
 observer=new MutationObserver(records=>{if(records.some(r=>!host.contains(r.target)))dirty=true;});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','aria-selected','aria-checked','aria-pressed']});

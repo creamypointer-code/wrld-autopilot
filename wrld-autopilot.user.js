@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      7.0.30
+// @version      7.0.31
 // @description  V7 Desktop Intelligence: configurable listening, visible-clue games, archive research and authenticated local companion.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.30'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.31'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -584,7 +584,7 @@ function numberedExport719(kind,data){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- numberedExport719('full',{version:'7.0.30',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ numberedExport719('full',{version:'7.0.31',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -1129,32 +1129,53 @@ function wrldBoard717(main){
  const mode=selectedWrldMode717(options);
  return mode?{board,mode}:null;
 }
+
+function wrldColumn731(value){
+ const col=String(value||'').toLowerCase().trim();
+ return ({producer:'producers',feature:'features',duration:'length',time:'length',recorded:'year',recordingyear:'year'})[col]||col;
+}
+function wrldRows731(board){return [...board.querySelectorAll('ol.gm-rows li.gm-row, .gm-rows .gm-row')].filter(visible).slice(0,8);}
+function wrldCell731(cell,col){
+ const shown=(cell.querySelector('.gm-cell-value')?.textContent||'').trim(),tooltip=(cell.getAttribute('title')||'').trim();
+ const hint=[cell.querySelector('.sr-only')?.textContent,cell.getAttribute('aria-label'),cell.getAttribute('data-result'),cell.getAttribute('data-state')].filter(Boolean).join(' ');
+ let kind=cell.classList.contains('gm-cell--hit')?'exact':cell.classList.contains('gm-cell--near')?'close':cell.classList.contains('gm-cell--miss')?'miss':'unknown';
+ if(kind==='unknown'){
+  if(/\b(?:incorrect|not correct|no match|wrong|miss)\b/i.test(hint))kind='miss';
+  else if(/\b(?:partial|close|near|related)\b/i.test(hint))kind='close';
+  else if(/\b(?:correct|exact match|matched|hit)\b/i.test(hint))kind='exact';
+ }
+ const fallback=cell55(cell);
+ if(kind==='unknown'&&['exact','close','miss'].includes(fallback.kind))kind=fallback.kind;
+ const value=col==='producers'||col==='features'?(tooltip&&!/\b(?:hidden song|correct|incorrect|no match|matches)\b/i.test(tooltip)?tooltip:shown):(shown||tooltip);
+ const up=!!cell.querySelector('svg.lucide-arrow-up')||/\bhidden song is (?:later|longer)\b/i.test(hint)||fallback.dir==='up';
+ const down=!!cell.querySelector('svg.lucide-arrow-down')||/\bhidden song is (?:earlier|shorter)\b/i.test(hint)||fallback.dir==='down';
+ return {t:value||'',kind,match:kind==='exact',dir:up&&!down?'up':down&&!up?'down':null};
+}
+function wrldRowClue731(title,values){
+ const keys=['era','year','producers','length','key','status','features'];
+ if(!title||!values.era||!values.year||!values.length||!values.key||!values.status)return null;
+ const unknown={t:'',kind:'unknown',match:false,dir:null};
+ const c=decodeRow715([{t:title},...keys.map(k=>values[k]||unknown)]);c.title=title;
+ c.yearKind=values.year.kind;c.lengthKind=values.length.kind;
+ c.producerFeedback={kind:values.producers?.kind||'unknown',value:values.producers?.t||''};
+ c.featureFeedback={kind:values.features?.kind||'unknown',value:values.features?.t||''};
+ return c;
+}
 function nativeClues716(main){
  const selected=wrldBoard717(main);if(!selected)return null;
- const board=selected.board,rows=[...board.querySelectorAll('ol.gm-rows > li.gm-row')].filter(visible),clues=[];
+ const board=selected.board,rows=wrldRows731(board),clues=[],diagnostics=[];
  for(const row of rows){
   const song=row.querySelector('.gm-song-title'),title=(song?.getAttribute('title')||song?.textContent||'').trim();
-  const cells=[...row.querySelectorAll('.gm-cells > .gm-cell[data-col]')];
-  if(!title||cells.length!==7)return null;
-  const values={};for(const cell of cells){
-   const col=cell.getAttribute('data-col'),shown=(cell.querySelector('.gm-cell-value')?.textContent||'').trim(),tooltip=(cell.getAttribute('title')||'').trim();
-   const value=col==='producers'||col==='features'?(tooltip&&!/\b(?:hidden song|correct|incorrect|no match|matches)\b/i.test(tooltip)?tooltip:shown):(shown||tooltip);
-   const kind=cell.classList.contains('gm-cell--hit')?'exact':cell.classList.contains('gm-cell--near')?'close':cell.classList.contains('gm-cell--miss')?'miss':'unknown';
-   const hint=cell.querySelector('.sr-only')?.textContent||'';
-   const up=!!cell.querySelector('svg.lucide-arrow-up')||/\bhidden song is (?:later|longer)\b/i.test(hint);
-   const down=!!cell.querySelector('svg.lucide-arrow-down')||/\bhidden song is (?:earlier|shorter)\b/i.test(hint);
-   if(values[col])return null;values[col]={t:value.trim(),kind,match:kind==='exact',dir:up&&!down?'up':down&&!up?'down':null};
-  }
-  const keys=['era','year','producers','length','key','status','features'];if(keys.some(k=>!values[k]||values[k].kind==='unknown'))return null;
-  const c=decodeRow715([{t:title},...keys.map(k=>values[k])]);c.title=title;
-  c.yearKind=values.year.kind;c.lengthKind=values.length.kind;
-  c.producerFeedback={kind:values.producers.kind,value:values.producers.t};
-  c.featureFeedback={kind:values.features.kind,value:values.features.t};
-  clues.push(c);
+  const cells=[...row.querySelectorAll('.gm-cell[data-col], [data-col].gm-cell')],values={},duplicates=[];
+  for(const cell of cells){const col=wrldColumn731(cell.getAttribute('data-col'));if(values[col]){duplicates.push(col);continue;}values[col]=wrldCell731(cell,col);}
+  const c=duplicates.length?null:wrldRowClue731(title,values);
+  diagnostics.push({title,columns:Object.entries(values).map(([col,v])=>({col,value:v.t,kind:v.kind,dir:v.dir})),duplicates,parsed:!!c});
+  if(c)clues.push(c);
  }
- const m=board.querySelector('.gm-progress-count')?.textContent?.match(/\bGuess\s+([1-8])\s+of\s+8\b/i);
- return {clues,expected:m?+m[1]-1:null};
+ const m=(board.querySelector('.gm-progress-count')?.textContent||board.innerText||'').match(/\bGuess\s+([1-8])\s+of\s+8\b/i);
+ return {clues,expected:m?+m[1]-1:null,diagnostics,rowCount:rows.length};
 }
+
 function numericFeedback716(actual,guess,kind,near){
  if(actual==null||guess==null||!Number.isFinite(actual)||!Number.isFinite(guess))return true;
  const distance=Math.abs(actual-guess);
@@ -1181,13 +1202,13 @@ function readGame55(){
  if(!selected)return inactive('Select Daily or Unlimited WRLDle.');
  const mode=selected.mode;
  if(/\bGot it in \d+\b/i.test(selected.board.innerText||'')||!selected.board.querySelector('form.gm-guess'))return inactive('Round complete or not active.');
- const native716=nativeClues716(main),rows715=native716?[]:clueRows715(main),clues=native716?native716.clues:rows715.map(row=>decodeRow715(row.map(cell55)));
+ const native716=nativeClues716(main),rows715=native716?[]:clueRows715(selected.board),clues=native716?native716.clues:rows715.map(row=>decodeRow715(row.map(cell55)));
  const guessMatch=(main.innerText||'').match(/\bGuess\s+([1-8])\s+of\s+8\b/i),expected=native716?.expected??(guessMatch?+guessMatch[1]-1:null);
- if(expected!==null&&expected!==clues.length)return {active:true,mode,clues,hits:[],ranked:[],note:'Detected '+clues.length+' of '+expected+' completed guesses. No recommendation until all visible rows are recognized. Export the WRLDle interface for selector debugging.'};
+ if(expected!==null&&expected!==clues.length)return {active:true,mode,clues,hits:[],ranked:[],diag:{expected,rowCount:native716?.rowCount??rows715.length,rows:native716?.diagnostics||[]},note:'Detected '+clues.length+' of '+expected+' completed guesses. No recommendation until all visible rows are recognized. Export the WRLDle interface for selector debugging.'};
  const strict=filterClues55(indexData||[],clues),relaxed=!strict.length&&clues.length>0;
  const seen=new Set(),hits=(relaxed?filterClues55(indexData||[],clues,true):strict).filter(x=>{const k=norm(x.t);if(seen.has(k))return false;seen.add(k);return true;});
  const ranked=wrldRankCached75(indexData||[],hits,clues);
- const diag={strict:strict.length,relaxed:relaxed?hits.length:null,afterEach:clues.map((_,i)=>filterClues55(indexData||[],clues.slice(0,i+1)).length)};
+ const diag={strict:strict.length,relaxed:relaxed?hits.length:null,expected,rowCount:native716?.rowCount??rows715.length,rows:native716?.diagnostics||[],afterEach:clues.map((_,i)=>filterClues55(indexData||[],clues.slice(0,i+1)).length)};
  return {active:true,mode,clues,hits,ranked,relaxed,diag,note:!indexData?'Waiting for catalog.':!hits.length?'No matches even with ambiguous producer and duration tolerance; export clue diagnostics.':clues.length+' guess rows · '+hits.length+' possible catalog titles'+(relaxed?' · metadata fallback (review uncertain matches)':'')+'.'};
 }
 function import55(){const f=node('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{
@@ -1201,7 +1222,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='7.0.30', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='7.0.31', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -1361,9 +1382,9 @@ function wrldAutoRoundOver725(board){
  if(!next)return false;
  const form=board.querySelector('form.gm-guess');
  const active=form&&[...form.querySelectorAll('input')].some(e=>visible(e)&&!e.readOnly&&!e.disabled);
- return !active||board.querySelectorAll('ol.gm-rows > li.gm-row').length>=8;
+ return !active||wrldRows731(board).length>=8;
 }
-function wrldAutoSignature725(board){return [...board.querySelectorAll('ol.gm-rows > li.gm-row')].map(e=>e.innerText).join('\n');}
+function wrldAutoSignature725(board){return wrldRows731(board).map(e=>e.innerText).join('\n');}
 function wrldAutoUnique725(list,match){const a=[...new Set(list)].filter(e=>visible(e)&&match(e));return a.length===1?a[0]:null;}
 async function autoWrldTick725(){
  if(!autoWrld725.on||autoWrld725.busy||Date.now()-autoWrld725.last<1800)return;
@@ -1375,7 +1396,7 @@ async function autoWrldTick725(){
    const next=wrldAutoUnique725(board.querySelectorAll('button,[role="button"]'),e=>labels(e).some(t=>/^(play again|new game|next round|next song|new song|try again|play another|another song)$/.test(t)));
    if(!next){stopWrld725('Round ended; native next-round control not recognized.');return;}
    const old=wrldAutoSignature725(board);next.click();
-   const fresh=await waitFor(()=>{const b=wrldAutoBoard725();return b&&!wrldAutoRoundOver725(b)&&!!b.querySelector('form.gm-guess')&&b.querySelectorAll('ol.gm-rows > li.gm-row').length===0&&(b!==board||wrldAutoSignature725(b)!==old||old==='');},7000);
+   const fresh=await waitFor(()=>{const b=wrldAutoBoard725();return b&&!wrldAutoRoundOver725(b)&&!!b.querySelector('form.gm-guess')&&wrldRows731(b).length===0&&(b!==board||wrldAutoSignature725(b)!==old||old==='');},7000);
    if(!fresh){stopWrld725('Next round did not confirm.');return;}
    autoWrld725.rounds++;autoWrld725.note='Started next round';return;
   }
@@ -1627,6 +1648,7 @@ function render(){
 // Single mission coordinator; native controls and observed account evidence only.
 const mission726=progress.mission726 ||= {day:'',phase:'cards',goal:null,card:'Pending',stats:'Pending',history:'Pending',action:'Starting',next:'Daily collection',blocked:'',stageAt:0,verifyAt:0,done:[],claimAttempts:[],deferred:[]};
 mission726.deferred ||= [];mission726.done ||= [];mission726.claimAttempts ||= [];
+if(!mission726.migrated731){mission726.migrated731=true;if(mission726.goal&&/^(Day and night|Half the clock)$/.test(mission726.goal.name)){mission726.goal=null;mission726.phase='choose';mission726.action='Re-evaluating estimated goal duration';}}
 let missionBusy726=false,missionTickAt726=0,navAt726=0,playAt726=0;
 function day726(){return new Date().toLocaleDateString('en-CA');}
 function phase726(phase,action,next){if(phase==='profile'||phase==='verify')lastBadgeSync=0;if(phase==='listen'){era56.emptyUntil={};era56.target=null;retryAt=0;}Object.assign(mission726,{phase,stageAt:Date.now(),action,next,blocked:''});save();render();}
@@ -1635,7 +1657,11 @@ function reset726(){const d=day726();if(mission726.day!==d){Object.assign(missio
 function exclusion726(){const evidence=combinedEvidence710(),ids=new Set([...Object.keys(state.heard).filter(k=>state.heard[k]),...Object.keys(listening708.native).filter(k=>listening708.native[k]),...Object.keys(evidence).filter(k=>Number(evidence[k]?.count)>0)]);const families=new Set();for(const id of ids){const t=byId.get(id);if(t)families.add(family(t));}return {ids,families};}
 function unheard726(s,exclude=exclusion726()){return !!s&&!exclude.ids.has(s.id)&&(prefs.versions||!exclude.families.has(family(s)));}
 function goalMatch726(s){const g=mission726.goal;if(!g||g.kind==='all')return true;if(g.kind==='leaked')return ['leaked','unreleased'].includes(s.status);if(g.kind==='card')return goalMatch711(g.card,s,metadata711(s.id));return true;}
-function chooseGoal726(){const exclude=exclusion726(),available=catalog.filter(s=>unheard726(s,exclude));const supported={'Encyclopedia':'all','Every corner':'all','Vault diver':'leaked','Floodgates':'leaked','Vault emptied':'leaked','Triple nine':'all','Lifer':'all','Obsessed':'all','Four nines':'all','Immortal':'all','Fifty hours':'all','Hundred hours':'all','Day and night':'all','Half the clock':'all','999 hours':'all'};const near=activeCardGoals711().filter(g=>['era','producer','release'].includes(g.type)&&available.some(s=>goalMatch711(g,s,metadata711(s.id)))&&!mission726.done.includes('Card: '+g.name)&&!mission726.deferred.includes('Card: '+g.name));if(near.length){const g=near.sort((a,b)=>Number(b.type==='release')-Number(a.type==='release')||b.xp-a.xp)[0];return {kind:'card',name:'Card: '+g.name,card:g,reason:'Observed near-card goal; eligible unheard recordings available',at:Date.now()};}const candidates=Object.values(state.badges).filter(b=>supported[b.name]&&!b.done&&Number.isFinite(b.current)&&Number.isFinite(b.target)&&b.target>b.current&&!mission726.done.includes(b.name)&&!mission726.deferred.includes(b.name)).filter(b=>available.some(s=>supported[b.name]!=='leaked'||['leaked','unreleased'].includes(s.status))).map(b=>({b,cost:(b.target-b.current)*(/hours/i.test(b.name)?20:1),kind:supported[b.name]})).sort((a,b)=>a.cost-b.cost||(b.b.xp||0)-(a.b.xp||0));const c=candidates[0];return c?{kind:c.kind,name:c.b.name,reason:'Shortest supported unfinished listening goal · '+(c.b.target-c.b.current)+' remaining',at:Date.now()}:{kind:'all',name:'Discover unheard recordings',reason:'No supported unfinished listening badge with known progress',at:Date.now()};}
+function missionCost731(b,averageMinutes=3){
+ const remaining=Math.max(0,b.target-b.current);
+ return /listen for\s+[\d,]+\s+hours?/i.test(b.description||'')||/hours/i.test(b.name)?remaining*60/averageMinutes:remaining;
+}
+function chooseGoal726(){const exclude=exclusion726(),available=catalog.filter(s=>unheard726(s,exclude));const supported={'Encyclopedia':'all','Every corner':'all','Vault diver':'leaked','Floodgates':'leaked','Vault emptied':'leaked','Triple nine':'all','Lifer':'all','Obsessed':'all','Four nines':'all','Immortal':'all','Fifty hours':'all','Hundred hours':'all','Day and night':'all','Half the clock':'all','999 hours':'all'};const near=activeCardGoals711().filter(g=>['era','producer','release'].includes(g.type)&&available.some(s=>goalMatch711(g,s,metadata711(s.id)))&&!mission726.done.includes('Card: '+g.name)&&!mission726.deferred.includes('Card: '+g.name));if(near.length){const g=near.sort((a,b)=>Number(b.type==='release')-Number(a.type==='release')||b.xp-a.xp)[0];return {kind:'card',name:'Card: '+g.name,card:g,reason:'Observed near-card goal; eligible unheard recordings available',at:Date.now()};}const candidates=Object.values(state.badges).filter(b=>supported[b.name]&&!b.done&&Number.isFinite(b.current)&&Number.isFinite(b.target)&&b.target>b.current&&!mission726.done.includes(b.name)&&!mission726.deferred.includes(b.name)).filter(b=>available.some(s=>supported[b.name]!=='leaked'||['leaked','unreleased'].includes(s.status))).map(b=>({b,cost:missionCost731(b),kind:supported[b.name]})).sort((a,b)=>a.cost-b.cost||(b.b.xp||0)-(a.b.xp||0));const c=candidates[0];return c?{kind:c.kind,name:c.b.name,reason:'Shortest estimated supported listening goal · '+(c.b.target-c.b.current)+(/hours?/i.test(c.b.description||'')?' hours':' plays or songs')+' remaining',at:Date.now()}:{kind:'all',name:'Discover unheard recordings',reason:'No supported unfinished listening badge with known progress',at:Date.now()};}
 function activeQueue726(){return mission726.phase==='listen'&&!autoWrld725.on&&!pendingEditActive726();}
 function pendingEditActive726(){return fillBusy723||nativeEditorActive722()||/^\/(edit|editor|suggest)(\/|$)/.test(location.pathname);}
 function go726(path){if(location.pathname.replace(/\/$/,'')===path.replace(/\/$/,''))return true;if(Date.now()-navAt726<5000)return false;navAt726=Date.now();if(route(path))return false;location.assign(new URL(path,location.origin).href);return false;}

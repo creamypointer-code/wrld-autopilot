@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      7.0.33
-// @description  V7 Desktop Intelligence: configurable listening, visible-clue games, archive research and authenticated local companion.
+// @version      8.0.0
+// @description  V8 Adaptive Intelligence: local outcome learning, listening assistance, reviewed archive research and optional desktop.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -24,7 +24,7 @@ const legacyKeys=Object.keys(localStorage).filter(k=>k.startsWith('wrld-autopilo
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const state={badges:saved.badges||{}, queued:saved.queued||{}, heard:saved.heard||{}, profile:saved.profile||'https://juicewrld.io/@profile', enabled:false, starting:false, scan:false, busy:false, dead:false, tab:'Listen', message:'Starting automatically; normal playback only.', count:0, queueCount:null, queueSource:null, queueTarget:Math.max(1,Math.min(50,Number(saved.queueTarget)||15)), current:null, filterVerified:false};
-const prefs={mode:'achievement',versions:false,autoReturn:true,autoResume:true,autoScan:true,research70:true,gameAssist70:true,cardSync70:true,update70:true,notify70:false,performance70:false,desktopResearch70:false,desktopShare70:false,eraFocus70:'auto',levelGoal70:400,theme70:'midnight',...saved.v5Prefs};let storageError70=''; const progress={unheard:{},...saved.v5Progress}; const events=[]; let retryAt=0,failures=0,fullCatalog=[], lastBadgeSync=0, badgeSyncStatus='Not checked', lastUI=0, dirty=true, owner=false, releaseLock=null, observer=null,lastScanAttempt=0;
+const prefs={mode:'achievement',versions:false,autoReturn:true,autoResume:true,autoScan:false,research70:true,gameAssist70:true,cardSync70:true,update70:true,notify70:false,performance70:false,autoLearn800:true,focus800:'smart',desktopResearch70:false,desktopShare70:false,eraFocus70:'auto',levelGoal70:400,theme70:'midnight',...saved.v5Prefs};let storageError70=''; const progress={unheard:{},...saved.v5Progress}; const events=[]; let retryAt=0,failures=0,fullCatalog=[], lastBadgeSync=0, badgeSyncStatus='Not checked', lastUI=0, dirty=true, owner=false, releaseLock=null, observer=null,lastScanAttempt=0;
 let catalog=[], byId=new Map(), groups=new Map(), timer, lastQueue=0, lastProfile=0, observation=null, lastPath=location.pathname, lastTitle='', lastCatalogRefresh=Date.now(), summary={};
 const eraNames={JUTE:'JUICED UP THE EP',AFF:'affliction',HIH:'Heartbroken In Hollywood',JW999:'JuiceWRLD 999',BDM:'BINGEDRINKINGMUSIC',ND:"NOTHING'S DIFFERENT",GBGR:'Goodbye & Good Riddance',WOD:'WRLD ON DRUGS',DRFL:'Death Race For Love',OUT:'Outsiders',POST:'Posthumous'};
 
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V7.0.33'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V8.0.0'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -133,10 +133,10 @@ async function ensureUnplayed(){
   if(apply)apply.click();
   chip=await waitFor(filterChip,3500);
  }
- if(!chip)throw Error('Cannot confirm the Not played yet filter; no tracks queued.');
+ if(!chip){recordLearn800('filter','not played yet',false,'Native chip not confirmed');throw Error('Cannot confirm the Not played yet filter; no tracks queued.');}
  state.filterVerified=true;
  if(f.getAttribute('aria-expanded')==='true'&&visible(f)&&!checkPresence601()&&state.enabled&&owner&&!state.dead){f.click();await sleep(200);}
- if(!filterChip())throw Error('Unheard filter no longer verified; no tracks queued.');
+ if(!filterChip())throw Error('Unheard filter no longer verified; no tracks queued.');recordLearn800('filter','not played yet',true,'Native filter chip confirmed');
 }
 function rows(){const out=[];for(const a of document.querySelectorAll('a[href*="/song/"]')){if(!visible(a))continue;const id=idFrom(a),song=byId.get(id);if(!id||!song||song.status==='session'||/stem edit|session edit/i.test(song.version))continue;let r=a.closest('tr,[role="row"]');if(!r){let p=a.parentElement;for(let i=0;p&&i<7;i++,p=p.parentElement){const ids=new Set([...p.querySelectorAll('a[href*="/song/"]')].map(idFrom).filter(Boolean));if(ids.size>1)break;if([...p.querySelectorAll('button,[role="button"]')].some(b=>visible(b)&&(labels(b).some(t=>/more|actions|options|menu|queue|\.\.\.|…/.test(t))||/ellipsis|more-horizontal|more-vertical|list-plus/i.test(b.querySelector('svg')?.getAttribute('class')||'')))){r=p;break;}}}if(r)out.push({song,row:r});}return [...new Map(out.map(x=>[x.song.id,x])).values()];}
 function recent(s){const now=new Date();return s.status==='leaked'&&[now.toISOString().slice(0,10),new Date(+now-86400000).toISOString().slice(0,10)].includes(s.date);}
@@ -182,7 +182,7 @@ function target56(){
 }
 function rankMissionEras728(songs,eras,cooldowns,now,previous){
  const counts=new Map();for(const t of songs){if(!counts.has(t.era))counts.set(t.era,new Set());counts.get(t.era).add(family(t));}
- return eras.filter(e=>!(cooldowns[e]>now)&&counts.get(e)?.size).sort((a,b)=>(counts.get(b).size-counts.get(a).size)||Number(b===previous)-Number(a===previous)||a.localeCompare(b));
+ return eras.filter(e=>!(cooldowns[e]>now)&&counts.get(e)?.size).sort((a,b)=>(counts.get(b).size-counts.get(a).size)+2*(learningScore800('era',b)-learningScore800('era',a))||Number(b===previous)-Number(a===previous)||a.localeCompare(b));
 }
 function availableEraOptions707(entries,target){
  return Array.isArray(entries)&&entries.length>0&&entries.every(x=>x&&typeof x.era==='string'&&typeof x.selected==='boolean')&&new Set(entries.map(x=>x.era)).size===entries.length&&entries.some(x=>x.era===target);
@@ -241,7 +241,7 @@ async function seekMore56(e){
  if(scroll&&scroll.scrollTop+scroll.clientHeight<scroll.scrollHeight-5){search56.tries++;const old=scroll.scrollTop;scroll.scrollBy({top:Math.max(300,scroll.clientHeight*.8),behavior:'instant'});await sleep(650);if(Math.abs(scroll.scrollTop-old)>2){search56.stable=0;return true;}}
  return false;
 }
-function deferEra56(e,reason,delay=15*60000){era56.notes[e]=reason;era56.emptyUntil[e]=Date.now()+delay;era56.target=null;search56={key:'',tries:0,signature:'',stable:0};save();}
+function deferEra56(e,reason,delay=15*60000){recordLearn800('era',e,false,reason);era56.notes[e]=reason;era56.emptyUntil[e]=Date.now()+delay;era56.target=null;search56={key:'',tries:0,signature:'',stable:0};save();}
 
 
 const goals711=progress.goals711 ||= {handle:'',cards:[],at:0,liked:{}};
@@ -357,7 +357,7 @@ function candidates(){
  const c=new Map([...counts].map(([k,v])=>[k,v.size]));const ident=s=>prefs.versions?s?.id:family(s);
  const used=new Set(Object.entries(state.queued).filter(([id,v])=>{if(native.complete&&v.confirmed&&Date.now()-v.at>15000&&!native.ids.has(id)&&!native.titles.has(norm(v.title))&&!state.heard[id]&&norm(state.current)!==norm(v.title)){delete state.queued[id];return false;}return Date.now()-v.at<24*3600000;}).map(([id])=>ident(byId.get(id))||id));
  const nativeFamilies=new Set([...native.ids].map(id=>ident(byId.get(id))||id));const openGoals=cardMode718()?plannedGoals718(native):[];
- return list.filter(x=>unheard726(x.song,excluded726)&&goalMatch726(x.song)&&!native.ids.has(x.song.id)&&!native.titles.has(norm(x.song.title))&&!nativeFamilies.has(ident(x.song))&&!used.has(ident(x.song))&&norm(playerTitle602())!==norm(x.song.title)).map(x=>({...x,...priority(x.song,c,openGoals)})).sort((a,b)=>b.score-a.score||a.song.title.localeCompare(b.song.title));
+ return list.filter(x=>unheard726(x.song,excluded726)&&!lostCard800(x.song.id)&&goalMatch726(x.song)&&!native.ids.has(x.song.id)&&!native.titles.has(norm(x.song.title))&&!nativeFamilies.has(ident(x.song))&&!used.has(ident(x.song))&&norm(playerTitle602())!==norm(x.song.title)).map(x=>({...x,...priority(x.song,c,openGoals)})).sort((a,b)=>b.score-a.score||a.song.title.localeCompare(b.song.title));
 }
 function menus(){return [...document.querySelectorAll('[role="menuitem"],button,[role="button"],[role="menu"] > div')].filter(e=>visible(e)&&labels(e).some(t=>t==='add to queue'));}
 async function queueOne(x){
@@ -368,7 +368,7 @@ async function queueOne(x){
  // One real native queue command. No play, skip, seek, telemetry, or private write API.
  const notices=()=>[...document.querySelectorAll('[role="status"],[role="alert"],[data-sonner-toast],[data-toast],[class*="toast"]')].filter(visible).map(e=>textOf(e)).filter(t=>t.length<300);const old=notices();const beforeCount=readQueue()?.count??null;action.click();state.queued[x.song.id]={at:Date.now(),title:x.song.title,why:x.why,confirmed:false};save();
  let confirmation=await waitFor(()=>{const q=nativeQueueIdentities();return q.ids.has(x.song.id)||((readQueue()?.count===beforeCount+1)&&q.complete&&q.titles.has(norm(x.song.title)))||notices().find(t=>!old.includes(t)&&/added to (the )?queue|queued|added to up next/i.test(t)&&norm(t).includes(norm(x.song.title)));},3000);
- if(!confirmation&&state.enabled&&owner&&!state.dead){const refreshed=await ensureQueueView();confirmation=refreshed.ids.has(x.song.id)||(refreshed.complete&&refreshed.titles.has(norm(x.song.title)));}if(confirmation){state.queued[x.song.id].confirmed=true;listening708.queued[x.song.id]=Date.now();save();}else{state.enabled=false;prefs.autoResume=false;save();releaseLock?.();noteIncident60('queue-unconfirmed','Queue addition could not be verified: '+x.song.title);msg('Queue command sent for '+x.song.title+' but not confirmed. Check native queue; paused to avoid duplicates.');render();return false;}
+ if(!confirmation&&state.enabled&&owner&&!state.dead){const refreshed=await ensureQueueView();confirmation=refreshed.ids.has(x.song.id)||(refreshed.complete&&refreshed.titles.has(norm(x.song.title)));}if(confirmation){recordLearn800('queue',x.song.era,true,'Native queue addition confirmed');state.queued[x.song.id].confirmed=true;listening708.queued[x.song.id]=Date.now();save();}else{recordLearn800('queue',x.song.era,false,'Queue addition unconfirmed; paused');state.enabled=false;prefs.autoResume=false;save();releaseLock?.();noteIncident60('queue-unconfirmed','Queue addition could not be verified: '+x.song.title);msg('Queue command sent for '+x.song.title+' but not confirmed. Check native queue; paused to avoid duplicates.');render();return false;}
  state.count++;failures=0;syncQueue();lastQueue=Date.now();msg('Queued: '+x.song.title+' — '+x.why);render();return true;
 }
 async function start(){if(state.busy||state.scan||state.starting)return;state.starting=true;state.enabled=true;state.filterVerified=false;render();try{if(!await acquireLock())throw Error('Another tab owns Autopilot or browser lock unavailable.');if(state.dead||!state.enabled){releaseLock?.();return;}failures=0;retryAt=0;if(!catalog.length)await loadCatalog();if(!state.enabled||state.dead)return;prefs.autoResume=true;save();msg('Autopilot active; queue management uses verified native controls.');state.starting=false;reset726();await missionRun726();}catch(e){state.enabled=false;releaseLock?.();noteIncident60('startup',e.message);msg(e.message);render();}finally{state.starting=false;}}
@@ -402,7 +402,7 @@ async function replenish(initial=false){
   }
   if(!state.enabled||state.dead||!owner||!filterChip())return;
   const next=list[0];era56.target=next.song.era;next.why=(mission726.goal?.name||'Listening')+' · '+eraNames[next.song.era]+' · '+next.why;
-  if(await queueOne(next)){era56.notes[next.song.era]='Queued '+next.song.title;if(mission726.goal?.kind==='card'){mission726.goal.pendingId=next.song.id;mission726.goal.pendingAt=Date.now();}save();}
+  if(await queueOne(next)){recordLearn800('era',next.song.era,true,'Eligible native track queued');era56.notes[next.song.era]='Queued '+next.song.title;if(mission726.goal?.kind==='card'){mission726.goal.pendingId=next.song.id;mission726.goal.pendingAt=Date.now();}save();}
  }catch(e){backoff(e);}finally{state.busy=false;render();}
 }
 function backoff(e){noteIncident60('queue-retry',e.message);failures++;retryAt=Date.now()+Math.min(120000,4000*2**Math.min(failures,5));msg(e.message+' · retry in '+Math.ceil((retryAt-Date.now())/1000)+'s');if(failures>=4){retryAt=Date.now()+120000;msg(e.message+' · waiting 120s; diagnostics saved automatically.');}}
@@ -584,12 +584,12 @@ function numberedExport719(kind,data){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- numberedExport719('full',{version:'7.0.33',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,archiveScanner:{...scrape733},editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ numberedExport719('full',{version:'8.0.0',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,archiveScanner:{...scrape733},autoLearn:{records:learn800.records,samples:learn800.samples,status:learn800.status,focus:prefs.focus800},editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
 function renderDiscography(){const seen=Object.keys(state.heard).length;body.append(node('h3','Catalog coverage'),node('p',catalog.length+' playable catalog candidates · '+seen+' locally observed listening sessions (unique track IDs).'),node('small','Unheard evidence comes from visible native filtered rows. Absence from those rows does not prove a track has been heard.'));const native=nativeQueueIdentities();for(const [e,n] of Object.entries(eraNames)){const all=catalog.filter(s=>s.era===e),known=all.filter(s=>progress.unheard[s.id]&& !state.heard[s.id]).length,heard=all.filter(s=>state.heard[s.id]).length;body.append(node('h3',n),node('p',all.length+' catalog tracks · '+known+' previously observed as unheard · '+heard+' locally heard'));}body.append(node('p','Unavailable or partial recordings are not automatically queued. Full official history remains unverified.'));}
-function readXp(){if(!location.pathname.startsWith('/@'))return null;const text=document.body.innerText||'';const all=text.match(/([\d,]+)\s+XP in all/i),today=text.match(/Today:\s*([\d,]+)\s+of\s+([\d,]+)\s+XP from listening/i),next=text.match(/Next rank:\s*(.{1,60}?)\s*at Level\s*(\d+)\s*,\s*([\d,]+)\s*XP away/i);const n=x=>Number(x.replace(/,/g,''));if(!all&&!today&&!next)return null;return {at:Date.now(),total:all?n(all[1]):null,today:today?n(today[1]):null,cap:today?n(today[2]):null,rank:next?next[1]:null,level:next?+next[2]:null,remaining:next?n(next[3]):null};}
+function readXp(){if(!ownProfile55())return null;const text=document.body.innerText||'';const all=text.match(/([\d,]+)\s+XP in all/i),today=text.match(/Today:\s*([\d,]+)\s+of\s+([\d,]+)\s+XP from listening/i),next=text.match(/Next rank:\s*(.{1,60}?)\s*at Level\s*(\d+)\s*,\s*([\d,]+)\s*XP away/i);const n=x=>Number(x.replace(/,/g,''));if(!all&&!today&&!next)return null;return {at:Date.now(),total:all?n(all[1]):null,today:today?n(today[1]):null,cap:today?n(today[2]):null,rank:next?next[1]:null,level:next?+next[2]:null,remaining:next?n(next[3]):null};}
 function renderAnalytics(){const xp=readXp()||progress.xp;if(xp)body.append(node('h3','Last observed XP'),node('p','Total: '+(xp.total??'unknown')+' · Listening today: '+(xp.today??'?')+'/'+(xp.cap??'?')),node('p',xp.rank?'Next rank: '+xp.rank+' · '+xp.remaining+' XP away':'Rank target not visible'),node('small','Observed '+new Date(xp.at).toLocaleString()));body.append(node('h3','Session activity'),node('p','Confirmed queue additions: '+state.count),node('p','Queue count: '+(state.queueCount??'unknown')),node('p','Badge details captured: '+Object.values(state.badges).filter(b=>b.source==='visible badge detail').length),node('p','Achievement API: '+badgeSyncStatus),node('p','Lock: '+(owner?'this tab':'not held')),button('Export diagnostics',exportV5));for(const e of events.slice(0,25))body.append(node('p',e.at.slice(11,19)+' · '+e.message));}
 // Only accept explicitly named public-facing badge records; do not infer arbitrary response fields.
 function parseBadgePayload(data){const arr=Array.isArray(data)?data:Array.isArray(data?.achievements)?data.achievements:Array.isArray(data?.badges)?data.badges:null;if(!arr)return [];return arr.flatMap(b=>{if(!b||typeof b.name!=='string'||typeof b.description!=='string'||typeof b.unlocked!=='boolean')return [];const current=b.current??b.progress?.current,target=b.target??b.progress?.target;if(!b.unlocked&&(!Number.isFinite(current)||!Number.isFinite(target)||target<=0||current<0||current>target))return [];return [{name:b.name.slice(0,100),description:b.description.slice(0,500),current:Number.isFinite(current)?current:null,target:Number.isFinite(target)?target:null,xp:Number.isFinite(b.xp)?b.xp:null,done:b.unlocked,source:'native achievement API',at:Date.now()}];});}
@@ -966,6 +966,10 @@ function groupLeads733(pool){
  return out;
 }
 function archiveGroup733(){if(archiveIndex733!==indexData||!archiveLinks733){archiveIndex733=indexData;archiveLinks733=groupLeads733(indexData||[]);}return archiveLinks733;}
+function archiveText800(el){
+ const links=[...el.querySelectorAll('a')].map(a=>a.textContent.trim()).filter(Boolean);
+ return links.length>1&&links.join('').replace(/\s+/g,'')===String(el.textContent||'').replace(/\s+/g,'')?[...new Set(links)].join(', '):String(el.textContent||'').trim();
+}
 function publicFields733(doc,id){
  const main=doc.querySelector('main');if(!main)return {};
  const canonical=doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
@@ -976,8 +980,8 @@ function publicFields733(doc,id){
   if(!field)return;const v=value733(field,value);if(!v)return;
   (found[field] ||= []).push(v);
  };
- for(const dt of main.querySelectorAll('dt'))if(dt.nextElementSibling?.tagName==='DD')capture(dt.textContent,dt.nextElementSibling.textContent);
- for(const row of main.querySelectorAll('tr,[role="row"]')){const cells=[...row.querySelectorAll(':scope > th,:scope > td,:scope > [role="cell"],:scope > [role="rowheader"]')];if(cells.length===2)capture(cells[0].textContent,cells[1].textContent);}
+ for(const dt of main.querySelectorAll('dt'))if(dt.nextElementSibling?.tagName==='DD')capture(dt.textContent,archiveText800(dt.nextElementSibling));
+ for(const row of main.querySelectorAll('tr,[role="row"]')){const cells=[...row.querySelectorAll(':scope > th,:scope > td,:scope > [role="cell"],:scope > [role="rowheader"]')];if(cells.length===2)capture(cells[0].textContent,archiveText800(cells[1]));}
  return Object.fromEntries(Object.entries(found).map(([f,vs])=>[f,[...new Map(vs.map(v=>[normFact733(f,v),v])).values()]]));
 }
 function archiveSuggestions733(items){
@@ -1004,7 +1008,7 @@ async function archiveScan733(){
   const response=await fetch(url.href,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)});
   if(!response.ok){if(response.status===429||response.status===403){scrape733.enabled=false;scrape733.status='Stopped: site returned '+response.status+'; do not bypass access restrictions';save();return;}throw Error('HTTP '+response.status);}
   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-  const fields=publicFields733(doc,next.id);scrape733.checked[next.id]={at:now,fields};
+  const fields=publicFields733(doc,next.id);scrape733.checked[next.id]={at:now,fields};recordLearn800('page',next.era||'unknown',Object.keys(fields).length>0,'Labelled public fields observed; not independent verification');
   scrape733.status=Object.keys(fields).length?'Labelled public fields found: '+next.title:'No labelled fields in initial HTML: '+next.title+' (may require visible page)';
  }catch(e){scrape733.status='Page scan paused: '+String(e.message||e).slice(0,100);scrape733.until=now+15*60000;}
  finally{scrapeBusy733=false;save();render();}
@@ -1300,7 +1304,7 @@ function readGame55(){
 }
 function import55(){const f=node('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{
  if(!f.files?.[0]||f.files[0].size>25000000)throw Error('Choose a diagnostic JSON under 25 MB.');
- const d=JSON.parse(await f.files[0].text());if(!d.badges||typeof d.badges!=='object'||!/^[567]\./.test(String(d.version)))throw Error('Not an Autopilot report.');
+ const d=JSON.parse(await f.files[0].text());if(!d.badges||typeof d.badges!=='object'||!/^[5678]\./.test(String(d.version)))throw Error('Not an Autopilot report.');
  for(const [name,b] of Object.entries(d.badges)){if(!b||b.name!==name||typeof b.description!=='string'||typeof b.done!=='boolean')continue;const old=state.badges[name];if(!old||Number(b.at||0)>Number(old.at||0))state.badges[name]={name,description:b.description.slice(0,500),done:b.done,current:Number.isFinite(b.current)?b.current:null,target:Number.isFinite(b.target)?b.target:null,xp:Number.isFinite(b.xp)?b.xp:null,index:Number.isInteger(b.index)?b.index:null,total:140,closest:String(b.closest||'').slice(0,100),source:'imported snapshot',at:Number(b.at)||Date.now()};}
  for(const [id,at] of Object.entries(d.listening?.heard||{}))if(/^[a-z0-9_-]+$/i.test(id)&&Number.isFinite(at))state.heard[id]=Math.max(state.heard[id]||0,at);
  save();msg('Local report restored · '+Object.keys(state.badges).length+' badge records; snapshot, not live credit.');render();
@@ -1309,7 +1313,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='7.0.33', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='8.0.0', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -1331,7 +1335,7 @@ function checkPresence601(){
  return active;
 }
 
-function noteIncident60(code,message){
+function noteIncident60(code,message){recordLearn800('error',String(code).slice(0,80),false,message);
  const item=incident60(health60.incidents,code,clean54(message),Date.now());
  health60.lastIssue=item.last;
  if(item.count===1||item.count===3){try{health60.latestSnapshot=collect54();}catch{}}
@@ -1407,7 +1411,7 @@ async function desktopTick70(force=false){
  if(!desktopToken70||desktop70.busy||state.dead||(!force&&Date.now()-desktop70.checked<30000))return;
  desktop70.busy=true;desktop70.checked=Date.now();
  try{
-  const d=await desktopRequest70('status');if(!d||!/^7\.\d+\.\d+$/.test(d.version||''))throw Error('Incompatible desktop service');
+  const d=await desktopRequest70('status');if(!d||!/^[78]\.\d+\.\d+$/.test(d.version||''))throw Error('Incompatible desktop service');
   desktop70.connected=true;desktop70.error='';desktop70.status=d;
   const u=d.update;if(u?.checked&&!u.error&&compareVersion60(u.latest||'',VERSION60)!=null){health60.update={checked:u.checked,latest:u.latest,status:compareVersion60(u.latest,VERSION60)>0?'available':'current'};if(health60.update.status==='available')notify70('WRLD update available','Version '+u.latest+' is ready in Tampermonkey.');}
   if(prefs.desktopShare70&&owner&&Date.now()-lastDesktopSnapshot70>60000){await desktopRequest70('snapshot','POST',snapshot70());lastDesktopSnapshot70=Date.now();}
@@ -1428,7 +1432,7 @@ function renderSettings70(root){
  select70(root,'Era selection',[['auto','Automatic era rotation'],...Object.entries(eraNames)],prefs.eraFocus70,v=>{prefs.eraFocus70=v;era56.target=null;era56.emptyUntil={};save();render();});
  select70(root,'Level milestone',[['400','Official 999 rank (level 400)'],['999','Personal level 999 goal']],String(prefs.levelGoal70),v=>{prefs.levelGoal70=Number(v);save();render();});
  select70(root,'Theme',[['midnight','Midnight purple'],['oled','OLED black'],['gold','999 gold'],['crimson','Crimson']],prefs.theme70,v=>{prefs.theme70=v;save();render();});
- for(const [k,label] of [['versions','Allow alternate recordings'],['autoReturn','Return to Tracker when safe'],['autoResume','Resume on page reload'],['autoScan','Refresh achievements on reload (profile fallback)'],['research70','Prepare archive research leads'],['gameAssist70','Visible-clue game assistance'],['cardSync70','Public card detail retrieval'],['update70','Browser update checks'],['notify70','Desktop attention notifications'],['performance70','Lower-frequency dashboard rendering']])setting70(root,label,k);
+ for(const [k,label] of [['versions','Allow alternate recordings'],['autoReturn','Return to Tracker when safe'],['autoResume','Resume on page reload'],['autoScan','Opt in to automatic achievement scans'],['research70','Prepare archive research leads'],['gameAssist70','Visible-clue game assistance'],['cardSync70','Public card detail retrieval'],['update70','Browser update checks'],['notify70','Desktop attention notifications'],['performance70','Lower-frequency dashboard rendering']])setting70(root,label,k);
  const q=node('div');q.className='v6queue';q.append(node('span','Queue target '+state.queueTarget),button('−',()=>{state.queueTarget=Math.max(1,state.queueTarget-1);save();render();}),button('+',()=>{state.queueTarget=Math.min(50,state.queueTarget+1);save();render();}));root.append(q);
 }
 function renderDesktop70(root){
@@ -1648,8 +1652,8 @@ async function pendingFill725(){
 }
 function cleanTabs723(root){
  const path=location.pathname;if(path!==cleanPath723){cleanPath723=path;cleanTab723=idFrom(location.href)?'edits':path.startsWith('/games/')?'games':'home';}
- const tabs=node('div');tabs.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:0 0 12px;';
- for(const [key,label] of [['home','Home'],['listen','Listen'],['edits','Edits'],['games','Games'],['settings','Setup']]){
+ const tabs=node('div');tabs.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 12px;';
+ for(const [key,label] of [['home','Home'],['stats','Stats'],['listen','Collection'],['edits','Archive'],['games','Games'],['settings','Setup']]){
   const b=button(label,()=>{cleanTab723=key;body.scrollTop=0;render();});b.style.cssText='padding:6px 1px;font-size:10px;min-width:0;';if(key===cleanTab723){b.classList.add('on');b.setAttribute('aria-current','page');}tabs.append(b);
  }
  root.append(tabs);
@@ -1667,14 +1671,16 @@ function render(){
  const unexported=health60.incidents.filter(i=>i.last>health60.lastExport);
  if(unexported.length&&cleanTab723==='settings'){const latest=[...unexported].sort((a,b)=>b.last-a.last)[0];body.append(alert60('Diagnostic export ready · '+unexported.length+' issue'+(unexported.length===1?'':'s'),latest.message+' · Send the unified report for troubleshooting.',button('Export report',exportV5)));}
  cleanTabs723(body);
+ if(cleanTab723==='stats')renderStats800(body);
  if(cleanTab723==='edits')renderCompactEdits723(body);
  if(cleanTab723==='home'){
+ renderFocus800(body);body.append(button(state.scan?'Stop scan':'Scan achievements',()=>requestManual800('scan')),button('Refresh stats',()=>requestManual800('stats')));
  renderMission726(body);
  const grid=node('div');grid.className='v6grid';grid.append(metric60('Active queue',state.queueCount,state.queueTarget,state.count+' additions this session'),metric60('Profile level',level,prefs.levelGoal70===999?999:400,(prefs.levelGoal70===999?'Personal goal · ':'Official 999 rank · ')+(me.rank!=null?'Rank #'+fmt60(me.rank):'Rank not synchronized')),metric60('Achievements',unlocked,140,known+' definitions saved'),metric60('Cards',progress.collection724?.handle===own&&progress.collection724.at>(record?.at||0)?progress.collection724.count:me.cards??null,progress.collection724?.handle===own?progress.collection724.total:null,'Last observed collection/profile'));body.append(grid);
  if(xp?.remaining!=null)body.append(node('small',fmt60(xp.remaining)+' XP to '+xp.rank+' · last observed'));
  if(record?.at){const stamp=node('p','Profile observed '+new Date(record.at).toLocaleString());stamp.className='muted';body.append(stamp);}
  const goals=all.filter(b=>!b.done).sort((a,b)=>scoreGoal70(b,prefs.mode,Date.now())-scoreGoal70(a,prefs.mode,Date.now()));
- body.append(node('h3','Account sync'));body.append(node('small',badgeRefresh724.handle===own&&badgeRefresh724.lastFull?'Achievements refreshed '+new Date(badgeRefresh724.lastFull).toLocaleString():'Full achievement refresh pending'),node('p',badgeSyncStatus));if(!ownProfile55())body.append(link('Open profile to refresh',own));else body.append(button('Refresh achievements',()=>scanBadges(true)));
+ body.append(node('h3','Account sync'));body.append(node('small',badgeRefresh724.handle===own&&badgeRefresh724.lastFull?'Achievements refreshed '+new Date(badgeRefresh724.lastFull).toLocaleString():'Full achievement refresh pending'),node('p',badgeSyncStatus));if(!ownProfile55())body.append(link('Open profile to refresh',own));else body.append(button('Refresh achievements',()=>requestManual800('scan')));
  const incomplete=goals.filter(b=>!b.done);
  // One active goal appears in the mission dashboard.
  if(!incomplete.length)body.append(node('small',known?'No unfinished priority badges in saved data.':'Waiting for achievement synchronization.'));
@@ -1724,7 +1730,7 @@ function render(){
   const qrow=node('div');qrow.className='v6queue';qrow.append(node('span','Queue target '+state.queueTarget),button('−',()=>{state.queueTarget=Math.max(1,state.queueTarget-1);save();render();}),button('+',()=>{state.queueTarget=Math.min(50,state.queueTarget+1);save();render();}));inner.append(qrow,node('p','Catalog '+catalog.length+' eligible entries · '+known+' badge definitions'),node('p','Queue source: '+(state.queueSource||'unavailable')),node('p','Achievement sync: '+badgeSyncStatus));
   inner.append(node('small',update.checked?'Update checked '+new Date(update.checked).toLocaleString()+(update.error?' · '+update.error:''):'Update check pending'));
   if(health60.lastExport)inner.append(node('p','Last export '+new Date(health60.lastExport).toLocaleString()));
-  const actions=node('div');actions.className='v6tools';actions.append(button('Check update',()=>checkUpdate60(true)),link('Install latest',UPDATE60),button('Export all',exportV5),button('Targeted report',exportTarget70),button('Restore report',import55),button('Scan badges',()=>scanBadges()));inner.append(actions);
+  const actions=node('div');actions.className='v6tools';actions.append(button('Check update',()=>checkUpdate60(true)),link('Install latest',UPDATE60),button('Export all',exportV5),button('Targeted report',exportTarget70),button('Restore report',import55),button('Scan badges',()=>requestManual800('scan')));inner.append(actions);
   for(const i of [...health60.incidents].sort((a,b)=>b.last-a.last).slice(0,5))inner.append(node('p',new Date(i.last).toLocaleTimeString()+' · '+i.code+' ×'+i.count+' · '+i.message));inner.append(node('small','Incident history is cumulative; recovered failures remain in diagnostic exports. Listening source: '+(listening708.diagnostic?.source||'waiting')+' · visible clocks '+(listening708.diagnostic?.clock??'unknown')));
   inner.append(node('small','Normal listening only. No simulated plays, hidden answers, or automatic community submissions.'));
  }));
@@ -1750,8 +1756,8 @@ function missionCost731(b,averageMinutes=3){
  const remaining=Math.max(0,b.target-b.current);
  return /listen for\s+[\d,]+\s+hours?/i.test(b.description||'')||/hours/i.test(b.name)?remaining*60/averageMinutes:remaining;
 }
-function chooseGoal726(){const exclude=exclusion726(),available=catalog.filter(s=>unheard726(s,exclude));const supported={'Encyclopedia':'all','Every corner':'all','Vault diver':'leaked','Floodgates':'leaked','Vault emptied':'leaked','Triple nine':'all','Lifer':'all','Obsessed':'all','Four nines':'all','Immortal':'all','Fifty hours':'all','Hundred hours':'all','Day and night':'all','Half the clock':'all','999 hours':'all'};const near=activeCardGoals711().filter(g=>['era','producer','release'].includes(g.type)&&available.some(s=>goalMatch711(g,s,metadata711(s.id)))&&!mission726.done.includes('Card: '+g.name)&&!mission726.deferred.includes('Card: '+g.name));if(near.length){const g=near.sort((a,b)=>Number(b.type==='release')-Number(a.type==='release')||b.xp-a.xp)[0];return {kind:'card',name:'Card: '+g.name,card:g,reason:'Observed near-card goal; eligible unheard recordings available',at:Date.now()};}const candidates=Object.values(state.badges).filter(b=>supported[b.name]&&!b.done&&Number.isFinite(b.current)&&Number.isFinite(b.target)&&b.target>b.current&&!mission726.done.includes(b.name)&&!mission726.deferred.includes(b.name)).filter(b=>available.some(s=>supported[b.name]!=='leaked'||['leaked','unreleased'].includes(s.status))).map(b=>({b,cost:missionCost731(b),kind:supported[b.name]})).sort((a,b)=>a.cost-b.cost||(b.b.xp||0)-(a.b.xp||0));const c=candidates[0];return c?{kind:c.kind,name:c.b.name,reason:'Shortest estimated supported listening goal · '+(c.b.target-c.b.current)+(/hours?/i.test(c.b.description||'')?' hours':' plays or songs')+' remaining',at:Date.now()}:{kind:'all',name:'Discover unheard recordings',reason:'No supported unfinished listening badge with known progress',at:Date.now()};}
-function activeQueue726(){return mission726.phase==='listen'&&!autoWrld725.on&&!pendingEditActive726();}
+function chooseGoal726(){const exclude=exclusion726(),available=catalog.filter(s=>unheard726(s,exclude));if(prefs.focus800==='songs')return {kind:'all',name:'Discover unheard recordings',reason:'New songs focus selected',at:Date.now()};const supported={'Encyclopedia':'all','Every corner':'all','Vault diver':'leaked','Floodgates':'leaked','Vault emptied':'leaked','Triple nine':'all','Lifer':'all','Obsessed':'all','Four nines':'all','Immortal':'all','Fifty hours':'all','Hundred hours':'all','Day and night':'all','Half the clock':'all','999 hours':'all'};const near=(['songs','achievements'].includes(prefs.focus800)?[]:activeCardGoals711()).filter(g=>['era','producer','release'].includes(g.type)&&available.some(s=>goalMatch711(g,s,metadata711(s.id)))&&!mission726.done.includes('Card: '+g.name)&&!mission726.deferred.includes('Card: '+g.name));if(near.length){const g=near.sort((a,b)=>Number(b.type==='release')-Number(a.type==='release')||b.xp-a.xp)[0];return {kind:'card',name:'Card: '+g.name,card:g,reason:'Observed near-card goal; eligible unheard recordings available',at:Date.now()};}const candidates=Object.values(state.badges).filter(b=>supported[b.name]&&!b.done&&Number.isFinite(b.current)&&Number.isFinite(b.target)&&b.target>b.current&&!mission726.done.includes(b.name)&&!mission726.deferred.includes(b.name)).filter(b=>available.some(s=>supported[b.name]!=='leaked'||['leaked','unreleased'].includes(s.status))).map(b=>({b,cost:missionCost731(b),kind:supported[b.name]})).sort((a,b)=>a.cost-b.cost||(b.b.xp||0)-(a.b.xp||0));const c=candidates[0];return c?{kind:c.kind,name:c.b.name,reason:'Shortest estimated supported listening goal · '+(c.b.target-c.b.current)+(/hours?/i.test(c.b.description||'')?' hours':' plays or songs')+' remaining',at:Date.now()}:{kind:'all',name:'Discover unheard recordings',reason:'No supported unfinished listening badge with known progress',at:Date.now()};}
+function activeQueue726(){return !['archive','manual'].includes(prefs.focus800)&&!manualBusy800&&!scanRequest800(SCAN800)&&!scanRequest800(STATS800)&&mission726.phase==='listen'&&!autoWrld725.on&&!pendingEditActive726();}
 function pendingEditActive726(){return fillBusy723||nativeEditorActive722()||/^\/(edit|editor|suggest)(\/|$)/.test(location.pathname);}
 function go726(path){if(location.pathname.replace(/\/$/,'')===path.replace(/\/$/,''))return true;if(Date.now()-navAt726<5000)return false;navAt726=Date.now();if(route(path))return false;location.assign(new URL(path,location.origin).href);return false;}
 function dailyControls726(){const root=document.querySelector('main')||document.body;return [...root.querySelectorAll('button,[role="button"]')].filter(visible).filter(e=>labels(e).some(t=>/^(?:claim (?:your )?(?:free )?daily (?:card|chest|pack|reward)|collect (?:your )?(?:free )?daily (?:card|chest|pack|reward)|open (?:your )?free daily (?:chest|pack))$/.test(norm(t)))&&!labels(e).some(t=>/purchase|buy|\$|coins|premium/i.test(t)));}
@@ -1792,8 +1798,8 @@ function expandEra729(era){
 }
 
 async function missionRun726(){
- if(!state.enabled||!owner||state.dead||state.starting||state.scan||state.busy||missionBusy726||Date.now()-missionTickAt726<1500)return;
- missionTickAt726=Date.now();reset726();
+ if(!state.enabled||!owner||state.dead||state.starting||state.scan||state.busy||missionBusy726||manualBusy800||scanRequest800(SCAN800)||scanRequest800(STATS800)||Date.now()-missionTickAt726<1500)return;
+ missionTickAt726=Date.now();reset726();if(['archive','manual'].includes(prefs.focus800)){action726(prefs.focus800==='archive'?'Archive research focus':'Manual focus','Native listening continues; no automatic page navigation');return;}
  if(checkPresence601()){action726('Waiting for native listening confirmation','Resume current mission','Confirmation requires you');return;}
  if(autoWrld725.on){action726('Running Unlimited WRLDle','Resume '+(mission726.goal?.name||'daily workflow')+' when stopped',autoWrld725.note);return;}
  if(/^\/games\//.test(location.pathname)){action726('Game controls open','Start Unlimited autoplay or return to Tracker');return;}
@@ -1827,8 +1833,8 @@ async function missionRun726(){
   if(!ownProfile55()){if(Date.now()-mission726.stageAt<20000)return;mission726.stats='Profile not recognized';mission726.history='Native history unavailable';phase726('choose','Select supported goal','Queue only native unheard tracks');return;}
   discoverOwn55();captureBench53(true);captureOwnEvidence710();const xp=readXp();if(xp){progress.xp=xp;save();}
   const fresh=badgeRefresh724.lastFull>=mission726.stageAt;
-  if(!fresh&&Date.now()-mission726.stageAt<18000){await syncBadges();return;}
-  if(!fresh&&Date.now()-mission726.stageAt<120000&&lastScanAttempt<mission726.stageAt&&findControl(['View all'])&&!state.scan){await scanBadges(true);return;}
+  if(prefs.autoScan&&!fresh&&Date.now()-mission726.stageAt<18000){await syncBadges();return;}
+  if(prefs.autoScan&&!fresh&&Date.now()-mission726.stageAt<120000&&lastScanAttempt<mission726.stageAt&&findControl(['View all'])&&!state.scan){await scanBadges(true);return;}
   mission726.stats=badgeRefresh724.lastFull>=mission726.stageAt?'Profile and achievements refreshed':'Profile read; achievement refresh incomplete';mission726.history='Visible profile history merged; not a full historical inventory';
   if(detail()){const root=detail().root;const close=findControl(['Close','Close dialog'],root)||findControl(['Close','Close dialog']);if(close&&visible(close)){close.click();await sleep(300);}}
   if(verifying&&mission726.goal){const g=mission726.goal,b=state.badges[g.name];if(b?.done&&b.at>=mission726.stageAt){mission726.done.push(g.name);mission726.goal=null;}}
@@ -1838,7 +1844,7 @@ async function missionRun726(){
  if(mission726.phase==='listen'){
   if(!mission726.goal){phase726('choose','Select one goal','Open Tracker');return;}
   const g=mission726.goal,b=state.badges[g.name];if(b?.done&&b.at>=g.at){mission726.done.push(g.name);mission726.goal=null;phase726('choose','Goal verified complete','Select next goal');return;}
-  if(g.kind==='card'&&g.pendingId){const id=g.pendingId;if(!unheard726(byId.get(id))&&byId.has(id)){delete g.pendingId;phase726('cardverify','Verify card after observed listening','Refresh official card progress');return;}if(Date.now()-g.pendingAt<15*60000){action726('Waiting for queued card recording to play','Verify '+g.name+' after actual listening');return;}delete g.pendingId;phase726('cardverify','Check pending card recording','Refresh official card progress');return;}
+  if(g.kind==='card'&&g.pendingId){const id=g.pendingId,t=byId.get(id),age=Date.now()-g.pendingAt,q=nativeQueueIdentities();if(t&&!unheard726(t)){recordLearn800('card',id,true,'Listening observed; official card progress not inferred');delete g.pendingId;phase726('cardverify','Verify card after observed listening','Refresh official card progress');return;}const present=q.ids.has(id)||!!t&&norm(playerTitle602())===norm(t.title);if(age>45000&&q.complete&&!present&&t&&!q.titles.has(norm(t.title))){recordLearn800('card',id,false,'Queue item missing; credit unconfirmed');delete g.pendingId;phase726('cardverify','Pending song left queue; credit unconfirmed','Reconcile collection before choosing another');return;}if(age<15*60000||present){action726(present?'Target card song queued or playing':'Checking pending card song','Verify '+g.name+' after actual listening');return;}delete g.pendingId;phase726('cardverify','Check pending card recording','Refresh official card progress');return;}
   if(Date.now()-mission726.verifyAt>(g.kind==='card'?5:15)*60000){phase726(g.kind==='card'?'cardverify':'verify','Refresh official progress','Resume '+g.name);return;}
   const excluded=exclusion726();if(catalog.length&&!catalog.some(s=>unheard726(s,excluded)&&goalMatch726(s))){if(g.name==='Discover unheard recordings'){action726('No known eligible unheard recordings remain','Wait for catalog updates','No eligible catalog recording; no repeats added');return;}mission726.deferred.push(g.name);mission726.goal=null;phase726('choose','Goal blocked: no eligible unheard recordings','Select another supported goal');return;}
   if(!go726('/tracker'))return;
@@ -1854,7 +1860,131 @@ async function missionRun726(){
 }
 function renderMission726(root){const m=mission726,g=m.goal,b=g&&state.badges[g.name];const names={cards:'Daily card collection',profile:'Account synchronization',verify:'Verify '+(g?.name||'goal'),cardverify:'Verify targeted card',choose:'Select next goal',listen:g?.name||'Listening mission'};const panel=node('div');panel.className='v6mission';panel.style.display='flex';panel.style.flexDirection='column';panel.style.gap='6px';panel.append(node('div','ACTIVE MISSION'),node('h2',names[m.phase]||'Starting'),node('p',state.enabled?m.action:'Paused'),node('small','Next: '+m.next));if(g?.reason)panel.append(node('small',g.reason));if(b)panel.append(bar55(b.name,b.current,b.target,'Official progress · last observed'));if(g?.kind==='card')panel.append(bar55(g.card.name,g.card.current,g.card.target,'Near-card progress · last observed'));if(m.blocked)panel.append(node('p','Blocker: '+m.blocked));if(state.message)panel.append(node('small','Latest action: '+state.message));if(state.current)panel.append(node('p','Now playing: '+state.current));panel.append(node('small','Daily cards: '+m.card),node('small','Stats: '+m.stats),node('small','History: '+m.history),node('small','No-repeat guard: active · '+exclusion726().ids.size+' known heard recordings'));panel.append(button('Restart daily workflow',()=>{const attempts=mission726.claimAttempts.slice();mission726.day='';reset726();mission726.claimAttempts=attempts;save();render();}));root.append(panel);}
 
-function tick55(){pendingFill725().catch(e=>msg('Pending fill: '+e.message));autoWrldTick725().catch(e=>stopWrld725(String(e.message||e)));discoverOwn55();desktopTick70().catch(()=>{});healthTick60();archiveScan733().catch(e=>{scrape733.status=String(e.message||e).slice(0,120);});researchTick57().catch(e=>{research57.error=String(e.message).slice(0,120);});if(Date.now()-lastGame55>=3000){lastGame55=Date.now();try{game55=readGame55();if(location.pathname.startsWith('/games/wrldle')&&!indexData&&!indexLoading)loadIndex().catch(()=>{});}catch(e){game55={active:false,clues:[],hits:[],note:'Game layout not recognized: '+e.message};}}if(Date.now()-lastRender55>=(prefs.performance70?12000:4000)){lastRender55=Date.now();render();}}
+
+// V8: local, bounded outcome learning. No generated code, fabricated credit,
+// hidden endpoint discovery, or automated public submissions.
+const learnKinds800=new Set(['queue','filter','era','card','control','review','error','page']);
+const focusNames800={smart:'Smart',songs:'New songs',cards:'Cards',achievements:'Achievements',archive:'Archive',manual:'Manual'};
+const learn800={scope:'',records:{},samples:[],dirty:false,lastWrite:0,loaded:false,status:'Waiting for own profile'};
+let lastSample800=0,manualBusy800=false;
+const SCAN800='wrld-manual-scan-v8',STATS800='wrld-manual-stats-v8';
+if(!progress.migrated800){prefs.autoScan=false;prefs.focus800='smart';progress.migrated800=true;}
+if(!Object.prototype.hasOwnProperty.call(focusNames800,prefs.focus800))prefs.focus800='smart';
+function cleanLearn800(raw,now=Date.now()){
+ const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+ for(const [k,v] of Object.entries(raw).slice(0,600)){
+  if(k.length>180||!learnKinds800.has(k.split('|')[0])||!v||!Number.isSafeInteger(v.ok)||!Number.isSafeInteger(v.fail)||v.ok<0||v.fail<0||v.ok>100000||v.fail>100000||!Number.isFinite(v.at)||v.at<0||v.at>now+60000)continue;
+  out[k]={ok:v.ok,fail:v.fail,at:v.at,note:String(v.note||'').slice(0,120)};
+ }return out;
+}
+function learnNext800(records,type,key,success,note,now){
+ if(!learnKinds800.has(type)||typeof key!=='string'||!key||key.length>150||typeof success!=='boolean')return records;
+ const id=type+'|'+key,old=Object.prototype.hasOwnProperty.call(records,id)?records[id]:{ok:0,fail:0};
+ const next={...records,[id]:{ok:Math.min(100000,old.ok+Number(success)),fail:Math.min(100000,old.fail+Number(!success)),at:now,note:String(note||'').slice(0,120)}};
+ return Object.fromEntries(Object.entries(next).sort((a,b)=>b[1].at-a[1].at).slice(0,500));
+}
+function sampleClean800(raw,now=Date.now()){
+ if(!Array.isArray(raw))return [];
+ return raw.filter(x=>x&&Number.isFinite(x.at)&&x.at>=now-7*86400000&&x.at<=now+60000&&['plays','xp','minutes','unique'].every(k=>x[k]===null||Number.isSafeInteger(x[k])&&x[k]>=0)).sort((a,b)=>a.at-b.at).slice(-1000);
+}
+function scope800(){try{const p=new URL(state.profile).pathname.replace(/\/$/,'');return /^\/@[^/]+$/.test(p)&&p!=='/@profile'?p:'';}catch{return '';}}
+function loadLearn800(){
+ const scope=scope800();if(!scope)return false;if(learn800.loaded&&scope===learn800.scope)return true;
+ if(learn800.dirty)flushLearn800(true);
+ Object.assign(learn800,{scope,records:{},samples:[],dirty:false,loaded:true,status:'Local memory ready'});
+ try{const raw=typeof GM_getValue==='function'?GM_getValue('wrld-v8-learn:'+scope,null):null;if(raw){learn800.records=cleanLearn800(raw.records);learn800.samples=sampleClean800(raw.samples);}}
+ catch(e){learn800.status='Memory unavailable: '+String(e.message||e).slice(0,80);}
+ return true;
+}
+function flushLearn800(force=false){
+ if(!learn800.loaded||!learn800.dirty||!force&&Date.now()-learn800.lastWrite<5000)return;
+ try{if(typeof GM_setValue!=='function')throw Error('Tampermonkey storage unavailable');GM_setValue('wrld-v8-learn:'+learn800.scope,{records:learn800.records,samples:learn800.samples});learn800.lastWrite=Date.now();learn800.dirty=false;learn800.status='Local memory saved';}
+ catch(e){learn800.status='Save failed: '+String(e.message||e).slice(0,80);}
+}
+function recordLearn800(type,key,success,note=''){
+ if(!prefs.autoLearn800||!owner||!loadLearn800())return;
+ learn800.records=learnNext800(learn800.records,type,key,success,clean54(note),Date.now());learn800.dirty=true;flushLearn800();
+}
+function learningScore800(type,key){
+ if(!prefs.autoLearn800||!loadLearn800())return 0;
+ const v=learn800.records[type+'|'+key];if(!v)return 0;
+ const age=Math.max(0,Date.now()-v.at)/86400000;
+ return ((v.ok+1)/(v.ok+v.fail+2)-.5)*2*Math.exp(-age/14);
+}
+function lostCard800(id){if(!prefs.autoLearn800||!loadLearn800())return false;const v=learn800.records['card|'+id];return !!v&&v.note==='Queue item missing; credit unconfirmed'&&Date.now()-v.at<15*60000;}
+function observeStats800(){
+ if(state.dead||!owner||!ownProfile55()||!loadLearn800()||location.pathname.replace(/\/$/,'')!==learn800.scope||Date.now()-lastSample800<60000)return;
+ lastSample800=Date.now();captureBench53(true);const rec=bench.profiles[learn800.scope],stats=rec?.stats||{},xp=readXp();
+ const n=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+ const e=ownEvidence710(),sample={at:Date.now(),plays:n(stats.plays),minutes:n(stats.minutes),unique:n(e?.unique),xp:n(xp?.total)};
+ if(sample.plays===null&&sample.xp===null)return;
+ learn800.samples=sampleClean800([...learn800.samples,sample]);learn800.dirty=true;flushLearn800(true);
+}
+function rate800(samples,field,now=Date.now(),window=3600000){
+ const list=samples.filter(x=>Number.isFinite(x[field])&&x.at>=now-window&&x.at<=now).sort((a,b)=>a.at-b.at);
+ if(list.length<2)return null;const first=list[0],last=list.at(-1),elapsed=last.at-first.at;
+ if(elapsed<5*60000||last[field]<first[field])return null;
+ return {rate:(last[field]-first[field])*3600000/elapsed,delta:last[field]-first[field],minutes:elapsed/60000,at:last.at};
+}
+function scanRequest800(key){try{const t=Number(sessionStorage.getItem(key));if(t>0&&Date.now()-t<120000)return true;sessionStorage.removeItem(key);}catch{}return false;}
+function busyFocus800(){return state.scan||state.busy||state.starting||missionBusy726||fillBusy723||pendingFillBusy725||manualBusy800||autoWrld725.busy;}
+function requestManual800(kind){
+ const key=kind==='stats'?STATS800:SCAN800;
+ if(state.scan&&kind==='scan'){state.scan=false;msg('Stopping manual achievement scan');return;}
+ if(busyFocus800()||checkPresence601()||pendingEditActive726()||blockingDialogs729().length&&!detail()){msg('Finish the current action or close the native dialog first.');return;}
+ try{sessionStorage.setItem(key,String(Date.now()));}catch{msg('Manual request storage unavailable');return;}
+ manualTick800().catch(e=>msg(String(e.message||e)));
+}
+async function manualTick800(){
+ const scan=scanRequest800(SCAN800),stats=scanRequest800(STATS800);
+ if(!scan&&!stats||busyFocus800()||state.dead||checkPresence601()||pendingEditActive726())return;
+ if(blockingDialogs729().length&&!detail())return;
+ manualBusy800=true;let acquired=false;
+ try{
+  if(!owner){if(!await acquireLock()){msg('Another tab owns Autopilot; manual request waiting');return;}acquired=true;}
+  if(!ownProfile55()){const own=new URL(state.profile).pathname;if(/^\/@[^/]+$/.test(own)){if(!route(own))location.assign(new URL(own,location.origin).href);return;}throw Error('Open your own profile once to identify your account');}
+  discoverOwn55();captureBench53(true);captureOwnEvidence710();lastSample800=0;observeStats800();
+  sessionStorage.removeItem(STATS800);
+  if(scan){sessionStorage.removeItem(SCAN800);await scanBadges(true);if(detail()){const close=findControl(['Close','Close dialog'],detail().root)||findControl(['Close','Close dialog']);if(close&&visible(close))close.click();}}
+  else msg('Profile statistics refreshed');
+ }catch(e){sessionStorage.removeItem(SCAN800);sessionStorage.removeItem(STATS800);msg('Manual refresh: '+String(e.message||e));}
+ finally{manualBusy800=false;if(acquired&&!state.enabled)releaseLock?.();render();}
+}
+function setFocus800(v){
+ if(!Object.prototype.hasOwnProperty.call(focusNames800,v))return;
+ if(busyFocus800()){msg('Wait for the current verified action to finish before changing focus.');return;}
+ if(checkPresence601()||pendingEditActive726()){msg('Finish the native confirmation or edit first.');return;}
+ prefs.focus800=v;prefs.mode=v==='cards'?'cards':v==='songs'?'completion':v==='archive'?'research':'achievement';
+ if(v==='archive'){cleanTab723='edits';scrape733.enabled=true;scrape733.status='Archive focus selected';}
+ else{scrape733.enabled=false;if(v!=='manual'&&v!== 'archive'){mission726.goal=null;era56.target=null;era56.emptyUntil={};retryAt=0;if(v==='cards'){phase726('cards','Refresh collection','Choose a supported card');}else if(mission726.phase==='listen'||mission726.phase==='choose'){phase726('choose','Focus changed','Select a new goal');}}}
+ save();render();
+}
+function renderFocus800(root){
+ const grid=node('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px';
+ for(const [key,label] of Object.entries(focusNames800)){const b=button(label,()=>setFocus800(key));if(prefs.focus800===key){b.classList.add('on');b.setAttribute('aria-pressed','true');}else b.setAttribute('aria-pressed','false');grid.append(b);}
+ root.append(node('small','FOCUS'),grid);
+}
+function renderLearn800(root){
+ loadLearn800();const rs=Object.entries(learn800.records),n=rs.reduce((a,[,v])=>a+v.ok+v.fail,0);
+ root.append(node('p',n+' verified outcomes · '+rs.length+' learned patterns'),node('small',learn800.status+' · local to this profile. Learning never replaces required native confirmations.'));
+ setting70(root,'Enable outcome learning','autoLearn800');
+ for(const [key,v] of rs.slice(0,6))root.append(node('p',key.replace('|',' · ')+' — '+v.ok+' successful / '+v.fail+' unsuccessful'),node('small',v.note));
+ root.append(button('Export learning memory',()=>downloadJSON('wrld-learning-v8.json',{version:8,records:learn800.records,samples:learn800.samples})));
+}
+function renderStats800(root){
+ loadLearn800();const record=bench.profiles[scope800()],me=record?.stats||{},xp=progress.xp,latest=learn800.samples.at(-1);
+ const big=node('div');big.className='v6grid';
+ const metric=(name,value,sub)=>{const box=node('div');box.className='v6metric';box.append(node('small',name),node('strong',value==null?'—':String(value)),node('small',sub));big.append(box);};
+ const rate=(name,k)=>{const v=rate800(learn800.samples,k);metric(name,v?Math.round(v.rate).toLocaleString():null,v?v.delta.toLocaleString()+' gained over '+Math.round(v.minutes)+' min':'Need two fresh profile samples ≥5 min apart');};
+ rate('Plays / hour','plays');rate('XP / hour','xp');rate('Unique songs / hour','unique');
+ metric('Profile level',me.level??null,'Last observed');metric('Total plays',me.plays??null,'Official profile');metric('Unique songs',ownEvidence710()?.unique??null,'Observed profile');metric('Total XP',latest?.xp??null,'Last owned-profile sample');metric('Listening time',me.minutes==null?null:(me.minutes/60).toFixed(1)+' h','Official profile');metric('Cards',me.cards??null,'Last observed');metric('Achievements',me.badges??null,'Last observed');
+ root.append(node('h2','Statistics'),big,node('small','Rates use the last hour of observed totals, not queue additions. XP includes all credited activities. '+(latest?'Latest sample '+new Date(latest.at).toLocaleTimeString():'No V8 profile samples yet.')));
+ root.append(button('Refresh statistics',()=>requestManual800('stats')),button(state.scan?'Stop scan':'Scan achievements',()=>requestManual800('scan')));
+ root.append(section60('AutoLearn',Object.keys(learn800.records).length+' patterns',renderLearn800,true));
+}
+window.addEventListener('pagehide',()=>flushLearn800(true));
+
+function tick55(){loadLearn800();observeStats800();flushLearn800();manualTick800().catch(e=>msg(String(e.message||e)));pendingFill725().catch(e=>msg('Pending fill: '+e.message));autoWrldTick725().catch(e=>stopWrld725(String(e.message||e)));discoverOwn55();desktopTick70().catch(()=>{});healthTick60();archiveScan733().catch(e=>{scrape733.status=String(e.message||e).slice(0,120);});researchTick57().catch(e=>{research57.error=String(e.message).slice(0,120);});if(Date.now()-lastGame55>=3000){lastGame55=Date.now();try{game55=readGame55();if(location.pathname.startsWith('/games/wrldle')&&!indexData&&!indexLoading)loadIndex().catch(()=>{});}catch(e){game55={active:false,clues:[],hits:[],note:'Game layout not recognized: '+e.message};}}if(Date.now()-lastRender55>=(prefs.performance70?12000:4000)){lastRender55=Date.now();render();}}
 
 save();syncQueue();syncFilter();render();loadCatalog().then(()=>{preparePlaylists();return refreshOther();}).catch(e=>msg('Catalog: '+e.message+' · retry Start.'));
 observer=new MutationObserver(records=>{if(records.some(r=>!host.contains(r.target)))dirty=true;});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','aria-selected','aria-checked','aria-pressed']});

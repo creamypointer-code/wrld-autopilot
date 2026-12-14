@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WRLD Listening Autopilot
 // @namespace    local.wrld.autopilot
-// @version      8.0.8
+// @version      8.0.9
 // @description  V8 Adaptive Intelligence: local outcome learning, listening assistance, reviewed archive research and optional desktop.
 // @match        https://juicewrld.io/*
 // @grant        GM_xmlhttpRequest
@@ -40,7 +40,7 @@ function button(t,fn){const x=node('button',t);x.type='button';x.onclick=fn;retu
 function link(t,href){const a=node('a',t);a.href=href;a.target='_blank';a.rel='noopener';return a;}
 const host=node('div');host.id='wrld-autopilot-v3';host.style.cssText='position:fixed;right:16px;top:72px;width:350px;max-width:calc(100vw - 30px);z-index:2147483646';document.body.append(host);
 const sh=host.attachShadow({mode:'open'}), style=node('style',`*{box-sizing:border-box}:host{font:13px system-ui;color:#eae8ef;color-scheme:dark}.panel{background:#131318;border:1px solid #413c4d;border-radius:13px;overflow:hidden;box-shadow:0 8px 30px #0009}.head,.nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.head{padding:12px;cursor:move;background:#211d2b}.head b,.grow{flex:1}.nav{padding:8px;border-bottom:1px solid #35313e}.body{padding:12px;max-height:60vh;overflow:auto}button{font:inherit;color:inherit;background:#272431;border:1px solid #4d465a;border-radius:7px;padding:6px 9px;cursor:pointer}button:hover,.on{background:#51416c}a{color:#c8b5ff}p{margin:5px 0 10px;line-height:1.5}small,.muted{color:#aaa}h3{margin:6px 0}.item{border-bottom:1px solid #333;padding:8px 0}.bar{height:5px;background:#35323e;border-radius:9px;margin:5px 0}.bar i{display:block;height:100%;background:#ae90ff;border-radius:9px}.status{border-top:1px solid #36333d;padding:9px 12px;color:#d0baff;overflow-wrap:anywhere}[hidden]{display:none!important}`);sh.append(style);
-const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V8.0.8'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
+const panel=node('div'),head=node('div'),nav=node('div'),body=node('div'),status=node('div');panel.className='panel';head.className='head';nav.className='nav';body.className='body';status.className='status';let mini=false;const queueBadge=node('small','Queue: —');head.append(node('b','WRLD / V8.0.9'),queueBadge,button('Export all',exportV5),button('−',()=>{mini=!mini;nav.hidden=true;body.hidden=status.hidden=mini;}),button('×',()=>api.stop()));panel.append(head,nav,body,status);sh.append(panel);
 head.onpointerdown=e=>{if(e.target.closest('button'))return;const r=host.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;head.setPointerCapture(e.pointerId);head.onpointermove=v=>{host.style.right='auto';host.style.left=Math.max(0,Math.min(innerWidth-host.offsetWidth,v.clientX-x))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,v.clientY-y))+'px';};head.onpointerup=head.onpointercancel=()=>head.onpointermove=null;};
 function msg(t){if(state.message!==t){events.unshift({at:new Date().toISOString(),message:String(t).slice(0,300)});if(events.length>100)events.pop();}state.message=t;status.textContent=t;}
 function visible(e){if(!e||host.contains(e)||!e.getClientRects().length||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none';}
@@ -115,28 +115,69 @@ function trackerReady(){return location.pathname.startsWith('/tracker')&&!!filte
 function filterChip(){return [...document.querySelectorAll('button,[role="button"],a')].find(e=>visible(e)&&!e.closest('[role="dialog"],[role="menu"],[role="checkbox"]')&&labels(e).some(t=>/^remove filter:\s*not played yet$/i.test(t)||(!e.hasAttribute('aria-checked')&&!e.querySelector('input[type=checkbox]')&&/^not played yet\s*[×✕x]$/i.test(t))));}
 function syncFilter(){state.filterVerified=!!(trackerReady()&&filterChip());return state.filterVerified;}
 function activeToggle(e){const c=e?.matches('input')?e:e?.querySelector('input[type="checkbox"]');return !!(c?.checked||e?.getAttribute('aria-checked')==='true'||e?.getAttribute('aria-pressed')==='true'||e?.getAttribute('data-state')==='checked');}
+
+const filter809={failures:0,retryAt:0,options:[],status:'Waiting for native filter'};
+function filterLabel809(value){
+ return /^(?:not played yet|unplayed|never played)(?:\s*(?:\([\d,]+\)|[\d,]+(?:\s+(?:songs|tracks|results))?))?$/.test(norm(value));
+}
+function filterControlNames809(e){
+ const refs=String(e.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).map(id=>document.getElementById(id)?.textContent||'');
+ const associated=e.labels?[...e.labels].map(l=>l.textContent):[];
+ return [...labels(e),...refs,...associated].map(norm).filter(Boolean);
+}
+function filterOption809(){
+ const candidates=[...document.querySelectorAll('input[type="checkbox"],label,button,[role="button"],[role="checkbox"],[role="menuitemcheckbox"],[role="radio"],[role="menuitemradio"],[role="switch"],[role="option"]')].filter(visible).filter(e=>!e.closest('[hidden],[aria-hidden="true"],[inert]')&&filterControlNames809(e).some(filterLabel809));
+ const targets=[...new Set(candidates.map(e=>{
+  if(e.matches('label')&&e.control&&!e.control.disabled)return e.control;
+  const child=[...e.querySelectorAll('input[type="checkbox"],[role="checkbox"],[role="menuitemcheckbox"],[role="radio"],[role="switch"]')].filter(x=>!x.disabled);
+  return child.length===1?child[0]:e;
+ }))].filter(e=>!e.disabled&&e.getAttribute('aria-disabled')!=='true');
+ const unique=targets.filter(e=>!targets.some(x=>x!==e&&e.contains(x)));
+ filter809.options=candidates.slice(0,15).map(e=>({tag:e.tagName,role:e.getAttribute('role'),labels:filterControlNames809(e).slice(0,4),checked:activeToggle(e)}));
+ return unique.length===1?unique[0]:null;
+}
+function filterDelay809(n){return Math.min(15*60000,30000*2**Math.min(Math.max(0,n-1),5));}
+function filterReset809(){filter809.failures=0;filter809.retryAt=0;filter809.status='Native filter confirmed';}
+function filterFail809(message){
+ filter809.failures++;filter809.retryAt=Date.now()+filterDelay809(filter809.failures);
+ filter809.status=message;recordLearn800('filter','not played yet',false,message);
+ throw Error(message);
+}
 async function ensureUnplayed(){
  if(!trackerReady())throw Error('Open Tracker in this tab to enable queueing.');
- if(filterChip()){state.filterVerified=true;return;}
- const f=filterButton();if(!f)throw Error('Tracker filter button unavailable');
- const itemNow=()=>{const options=[...document.querySelectorAll('button,[role="button"],[role="checkbox"],label')].filter(visible).filter(e=>labels(e).includes('not played yet'));const specific=options.filter(e=>!options.some(x=>x!==e&&e.contains(x)));return specific.length===1?specific[0]:null;};
- let item=itemNow();
- if(!item&&f.getAttribute('aria-expanded')!=='true'&&!checkPresence601()){f.click();item=await waitFor(itemNow,3500);}
- else if(!item)item=await waitFor(itemNow,3500);
- if(!item)throw Error('Could not locate unique Not played yet control. Open Filters and select it once.');
- if(checkPresence601()||state.dead||!state.enabled||!owner)return;
+ if(filterChip()){state.filterVerified=true;filterReset809();return;}
+ if(Date.now()<filter809.retryAt)return;
+ const f=filterButton();if(!f)return filterFail809('Tracker filter button unavailable');
+ const safe=()=>!checkPresence601()&&!state.dead&&state.enabled&&owner;
+ if(!safe())return;
+ let item=filterOption809();
+ if(!item&&f.getAttribute('aria-expanded')!=='true'){f.click();item=await waitFor(filterOption809,6000);}
+ else if(!item)item=await waitFor(filterOption809,6000);
+ if(!safe())return;
+ if(!item)return filterFail809('Not played yet control not uniquely recognized. Open Filters and select it manually.');
  if(!activeToggle(item))item.click();
- let chip=await waitFor(filterChip,1400);
- if(!chip&&!checkPresence601()&&state.enabled&&owner&&!state.dead){
-  const scope=item.closest('[role="dialog"],[role="menu"],[role="popover"]');
+ let chip=await waitFor(filterChip,2200);
+ if(!chip&&safe()){
+  const scope=item.closest('[role="dialog"],[role="menu"],[role="popover"],[data-state="open"]');
   const apply=scope&&findControl(['Apply filters','Apply','Show results',/^show \d+ (songs|results)$/],scope);
   if(apply)apply.click();
-  chip=await waitFor(filterChip,3500);
+  chip=await waitFor(filterChip,5000);
  }
- if(!chip){recordLearn800('filter','not played yet',false,'Native chip not confirmed');throw Error('Cannot confirm the Not played yet filter; no tracks queued.');}
+ if(!chip)return filterFail809('Cannot confirm native unheard filter; no tracks queued.');
  state.filterVerified=true;
- if(f.getAttribute('aria-expanded')==='true'&&visible(f)&&!checkPresence601()&&state.enabled&&owner&&!state.dead){f.click();await sleep(200);}
- if(!filterChip())throw Error('Unheard filter no longer verified; no tracks queued.');recordLearn800('filter','not played yet',true,'Native filter chip confirmed');
+ if(f.getAttribute('aria-expanded')==='true'&&visible(f)&&safe()){f.click();await sleep(200);}
+ if(!filterChip())return filterFail809('Unheard filter no longer verified; no tracks queued.');
+ filterReset809();recordLearn800('filter','not played yet',true,'Native filter chip confirmed');
+}
+function profileGoal809(b,stats,evidence,profileAt){
+ if(!b)return null;
+ let value=null;
+ if(/^(?:reach [\d,]+ plays\.)$/i.test(b.description||''))value=stats?.plays;
+ else if(/^play [\d,]+ different songs\.$/i.test(b.description||''))value=evidence?.unique;
+ else if(/^listen for [\d,]+ hours? in all\.$/i.test(b.description||'')&&Number.isFinite(stats?.minutes))value=Math.floor(stats.minutes/60);
+ const at=/different songs/i.test(b.description||'')?evidence?.at:profileAt;
+ if(!Number.isFinite(value)||!Number.isFinite(at)||at<=Number(b.at||0)||!Number.isFinite(b.target)||b.done)return {current:b.current,source:'Achievement detail · last observed'};
+ return {current:Math.min(b.target,Math.max(0,value)),source:'Latest profile total · badge unlock not verified'};
 }
 function rows(){const out=[];for(const a of document.querySelectorAll('a[href*="/song/"]')){if(!visible(a))continue;const id=idFrom(a),song=byId.get(id);if(!id||!song||song.status==='session'||/stem edit|session edit/i.test(song.version))continue;let r=a.closest('tr,[role="row"]');if(!r){let p=a.parentElement;for(let i=0;p&&i<7;i++,p=p.parentElement){const ids=new Set([...p.querySelectorAll('a[href*="/song/"]')].map(idFrom).filter(Boolean));if(ids.size>1)break;if([...p.querySelectorAll('button,[role="button"]')].some(b=>visible(b)&&(labels(b).some(t=>/more|actions|options|menu|queue|\.\.\.|…/.test(t))||/ellipsis|more-horizontal|more-vertical|list-plus/i.test(b.querySelector('svg')?.getAttribute('class')||'')))){r=p;break;}}}if(r)out.push({song,row:r});}return [...new Map(out.map(x=>[x.song.id,x])).values()];}
 function recent(s){const now=new Date();return s.status==='leaked'&&[now.toISOString().slice(0,10),new Date(+now-86400000).toISOString().slice(0,10)].includes(s.date);}
@@ -584,7 +625,7 @@ function numberedExport719(kind,data){
 function exportV5(){
  const snapshot=collect54();collector54.lastExport=new Date().toISOString();health60.lastExport=Date.now();save();
  const catalogExport=(indexData?.length?indexData.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s,full:s.full===1,version:s.ty,versionGroup:s.vk,recorded:s.rec,released:s.out,duration:s.d,producer:s.pr,bpm:s.bpm,key:s.key})):catalog);
- numberedExport719('full',{version:'8.0.8',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,archiveScanner:{...scrape733},sessionAudit:{pages:audit802.pages,approvalActivity:approvalAccount802()||{}},autoLearn:{records:learn800.records,samples:learn800.samples,status:learn800.status,focus:prefs.focus800},editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note,stage:wrldStatus803,history:wrldHistory803,roundLimit:wrldLimit803},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
+ numberedExport719('full',{version:'8.0.9',exported:collector54.lastExport,live:snapshot,queueTarget:state.queueTarget,enabled:state.enabled,owner,message:clean54(state.message),badges:state.badges,benchmark:bench,catalog:catalogExport,listening:{heard:state.heard,queued:state.queued,unheard:progress.unheard,xp:progress.xp,evidence: listening708},otherGoals:{playlists:other.plans.map(p=>({name:p.name,songs:p.songs.map(s=>({id:s.id,title:s.title}))})),research:other.leads,grails:other.grails.map(s=>({id:s.id,title:s.t,era:s.e,status:s.s})),note:other.note,error:other.error},retrieval:collector54.retrieval,snapshots:collector54.snapshots,eraMission:era56,mission:mission726,queueSearch:search56,filterRecovery:{...filter809},blockingDialogs:blockingDialogs729(),achievementRefresh:{...badgeRefresh724,status:badgeSyncStatus},collectionRefresh:progress.collection724||null,cardGoals:goals711,archiveResearch:research57,archiveScanner:{...scrape733},sessionAudit:{pages:audit802.pages,approvalActivity:approvalAccount802()||{}},autoLearn:{records:learn800.records,samples:learn800.samples,status:learn800.status,focus:prefs.focus800},editRegistry:editLog712,autoSuggestions:suggestions713(),factReview:facts64,health:health60,desktop:{connected:desktop70.connected,paired:!!desktopToken70,checked:desktop70.checked||null,requestAvailable:typeof GM_xmlhttpRequest==='function',error:desktop70.error,version:desktop70.status?.version||null,research:desktop70.results},settings:{mode:prefs.mode,eraFocus:prefs.eraFocus70,desktopShare:prefs.desktopShare70,desktopResearch:prefs.desktopResearch70},playlistDownloads:progress.playlistDownloads602||{},game:{active:game55.active,mode:game55.mode,autoplay:{on:autoWrld725.on,rounds:autoWrld725.rounds,guesses:autoWrld725.guesses,note:autoWrld725.note,stage:wrldStatus803,history:wrldHistory803,roundLimit:wrldLimit803},relaxed:game55.relaxed,diagnostics:game55.diag,clues:game55.clues,note:game55.note,candidates:game55.hits.slice(0,50).map(x=>({id:x.id,title:x.t}))},events:events.map(x=>({...x,message:clean54(x.message)})),limitations:'Observed data is not necessarily complete or official. No cookies, tokens, private messages, media, raw HTML or request headers.'});
 }
 function renderGames(){body.append(node('h3','WRLDle practice'),node('small','Manual clue entry only; this does not access a hidden answer or submit guesses.'),link('Open Unlimited WRLDle','/games/wrldle'));const fields={};for(const [key,label,ph] of [['era','Era','DRFL'],['year','Recording year','2018'],['max','Maximum seconds','240'],['min','Minimum seconds','0'],['status','Status','released'],['key','Musical key','D minor'],['exclude','Exclude song titles','Robbery, Fast']]){const el=node('input');el.placeholder=ph;el.style.cssText='width:100%;padding:6px;color:inherit;background:#222;border:1px solid #555';fields[key]=el;body.append(node('p',label),el);}const results=node('div');body.append(button('Filter catalog',async()=>{try{const raw=await loadIndex(),v=k=>norm(fields[k].value),valid=x=>{const y=String(x.rec||'').slice(0,4),d=String(x.d||'').split(':').map(Number),sec=d.length===2?d[0]*60+d[1]:null;return (!v('era')||norm(x.e)===v('era'))&&(!v('year')||!y||y===v('year'))&&(!v('min')||sec===null||sec>=+v('min'))&&(!v('max')||sec===null||sec<=+v('max'))&&(!v('status')||norm(x.s=== 'unreleased'?'leaked':x.s)===v('status'))&&(!v('key')||!x.key||norm(x.key)===v('key'))&&!v('exclude').split(',').map(norm).includes(norm(x.t));};const hits=raw.filter(x=>x.full===1&&['released','unreleased'].includes(x.s)&&!/^untitled/i.test(x.t)&&valid(x));results.replaceChildren(node('p',hits.length+' catalog candidates; game eligibility not verified.'));for(const x of hits.slice(0,30))results.append(link(x.t,'/song/'+encodeURIComponent(x.id)),node('p',[x.e,x.rec,x.pr,x.d,x.key].filter(Boolean).join(' · ')));}catch(e){results.textContent=e.message;}}),results);}
 function renderSettings(){body.append(node('h3','Queue preferences'));const sel=node('select');for(const [k,v] of [['achievement','Achievement priority'],['completion','Discography completion'],['rare','Unreleased discovery'],['balanced','Balanced discovery']]){const o=node('option',v);o.value=k;sel.append(o);}sel.value=prefs.mode;sel.onchange=()=>{prefs.mode=sel.value;save();render();};body.append(sel);for(const [k,t] of [['versions','Allow alternate versions in queue'],['autoReturn','Return to Tracker when queue runs low (may navigate away)'],['autoResume','Resume queue management on reload'],['autoScan','Scan badges automatically when your profile is open']]){const l=node('label'),c=node('input');c.type='checkbox';c.checked=!!prefs[k];c.onchange=()=>{prefs[k]=c.checked;save();};l.append(c,document.createTextNode(t));body.append(node('p'),l);}body.append(node('p','Native filter and verified queue controls are mandatory. No simulated plays or inactivity bypass.'),button('Export all data',exportV5));}
@@ -1313,7 +1354,7 @@ function bar55(label,c,t,note){const item=node('div');item.className='item';cons
 function compareVersion60(a,b){const parse=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split(".").map(Number):null;const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0;}
 function incident60(list,code,message,at){const previous=list.find(x=>x.code===code&&x.message===message);if(previous){previous.count++;previous.last=at;return previous;}const item={code,message,first:at,last:at,count:1};list.unshift(item);list.splice(40);return item;}
 
-const VERSION60='8.0.8', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
+const VERSION60='8.0.9', UPDATE60='https://raw.githubusercontent.com/creamypointer-code/wrld-autopilot/main/wrld-autopilot.user.js';
 const health60=progress.health60 ||= {incidents:[],lastExport:0,update:{},version:VERSION60};
 health60.incidents ||= [];health60.update ||= {};health60.version=VERSION60;
 let updateBusy60=false,updateAttempt60=0,lowSince60=0,stall60=false,lastHealth60=0;
@@ -1921,7 +1962,7 @@ function blockingDialogs729(){
   const buttons=[...e.querySelectorAll('button,[role="button"]')].filter(visible);
   const tabs=[...e.querySelectorAll('[role="tab"]')].filter(visible);
   const queuePanel=tabs.some(t=>labels(t).includes('queue'))||buttons.some(b=>labels(b).some(t=>/^remove .+ from queue$/.test(t)));
-  const trackerFilters=trackerReady()&&buttons.some(b=>labels(b).includes('not played yet'))&&/filters|not played yet/i.test(text);
+  const trackerFilters=trackerReady()&&[...e.querySelectorAll('button,label,[role="checkbox"],[role="menuitemcheckbox"],[role="option"]')].some(b=>visible(b)&&filterControlNames809(b).some(filterLabel809))&&/filters|not played yet|unplayed|never played/i.test(text);
   const info={hidden:false,alert:e.getAttribute('role')==='alertdialog',nativeModal:e.matches('dialog:modal'),modal:e.getAttribute('aria-modal')==='true',nativeOpen:e.matches('dialog[open]'),confirmation:/are you still (?:here|there|listening)|are you sure|confirm (?:deletion|purchase|payment)|(?:delete|remove) (?:this|your) account/i.test(text),queuePanel,trackerFilters,editable:[...e.querySelectorAll('textarea,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),[contenteditable="true"]')].some(visible)};
   if(dialogBlocks729(info))result.push({role:e.getAttribute('role')||'dialog',title:clean54(title)||'Unnamed dialog',modal:info.modal||info.nativeModal,alert:info.alert});
  }
@@ -1990,7 +2031,7 @@ async function missionRun726(){
   const excluded=exclusion726();if(catalog.length&&!catalog.some(s=>unheard726(s,excluded)&&goalMatch726(s))){if(g.name==='Discover unheard recordings'){action726('No known eligible unheard recordings remain','Wait for catalog updates','No eligible catalog recording; no repeats added');return;}mission726.deferred.push(g.name);mission726.goal=null;phase726('choose','Goal blocked: no eligible unheard recordings','Select another supported goal');return;}
   if(!go726('/tracker'))return;
   if(!trackerReady()){action726('Waiting for native Tracker','Enable Not played yet');return;}
-  if(!filterChip()){action726('Enabling native Not played yet','Check all listening evidence');await ensureUnplayed();return;}
+  if(!filterChip()){if(Date.now()<filter809.retryAt){action726('Waiting for native unheard filter','Select Not played yet in Filters or retry after cooldown',filter809.status+' · retry in '+Math.ceil((filter809.retryAt-Date.now())/1000)+'s');return;}action726('Enabling native Not played yet','Check all listening evidence');await ensureUnplayed();return;}if(filter809.failures)filterReset809();
   if(state.queueCount==null){action726('Waiting for queue count','Read native queue','Native queue count unavailable');return;}
   if(state.queueCount<state.queueTarget){action726('Finding unheard tracks for '+g.name,'Queue next eligible track');await replenish();}
   else action726('Queue stocked · listening normally','Verify official progress');
@@ -1999,7 +2040,7 @@ async function missionRun726(){
  }catch(e){action726('Recovering current mission','Retry native operation',String(e.message||e));noteIncident60('mission-726',String(e.message||e));missionTickAt726=Date.now()+10000;}
  finally{missionBusy726=false;}
 }
-function renderMission726(root){const m=mission726,g=m.goal,b=g&&state.badges[g.name];const names={cards:'Daily card collection',profile:'Account synchronization',verify:'Verify '+(g?.name||'goal'),cardverify:'Verify targeted card',choose:'Select next goal',listen:g?.name||'Listening mission'};const panel=node('div');panel.className='v6mission';panel.style.display='flex';panel.style.flexDirection='column';panel.style.gap='6px';panel.append(node('div','ACTIVE MISSION'),node('h2',names[m.phase]||'Starting'),node('p',state.enabled?m.action:'Paused'),node('small','Next: '+m.next));if(g?.reason)panel.append(node('small',g.reason));if(b)panel.append(bar55(b.name,b.current,b.target,'Official progress · last observed'));if(g?.kind==='card')panel.append(bar55(g.card.name,g.card.current,g.card.target,'Near-card progress · last observed'));if(m.blocked)panel.append(node('p','Blocker: '+m.blocked));if(state.message)panel.append(node('small','Latest action: '+state.message));if(state.current)panel.append(node('p','Now playing: '+state.current));panel.append(node('small','Daily cards: '+m.card),node('small','Stats: '+m.stats),node('small','History: '+m.history),node('small','No-repeat guard: active · '+exclusion726().ids.size+' known heard recordings'));panel.append(button('Restart daily workflow',()=>{const attempts=mission726.claimAttempts.slice();mission726.day='';reset726();mission726.claimAttempts=attempts;save();render();}));root.append(panel);}
+function renderMission726(root){const m=mission726,g=m.goal,b=g&&state.badges[g.name];const names={cards:'Daily card collection',profile:'Account synchronization',verify:'Verify '+(g?.name||'goal'),cardverify:'Verify targeted card',choose:'Select next goal',listen:g?.name||'Listening mission'};const panel=node('div');panel.className='v6mission';panel.style.display='flex';panel.style.flexDirection='column';panel.style.gap='6px';panel.append(node('div','ACTIVE MISSION'),node('h2',names[m.phase]||'Starting'),node('p',state.enabled?m.action:'Paused'),node('small','Next: '+m.next));if(g?.reason)panel.append(node('small',g.reason));if(b){const own=bench.profiles[scope800()],estimate=profileGoal809(b,own?.stats,ownEvidence710(),own?.at);panel.append(bar55(b.name,estimate?.current,b.target,estimate?.source||'Last observed'));}if(g?.kind==='card')panel.append(bar55(g.card.name,g.card.current,g.card.target,'Near-card progress · last observed'));if(m.blocked)panel.append(node('p','Blocker: '+m.blocked));if(trackerReady()&&!filterChip()&&filter809.failures)panel.append(button('Retry unheard filter',()=>{filter809.retryAt=0;missionTickAt726=0;render();}));if(state.message)panel.append(node('small','Latest action: '+state.message));if(state.current)panel.append(node('p','Now playing: '+state.current));panel.append(node('small','Daily cards: '+m.card),node('small','Stats: '+m.stats),node('small','History: '+m.history),node('small','No-repeat guard: active · '+exclusion726().ids.size+' known heard recordings'));panel.append(button('Restart daily workflow',()=>{const attempts=mission726.claimAttempts.slice();mission726.day='';reset726();mission726.claimAttempts=attempts;save();render();}));root.append(panel);}
 
 
 // V8: local, bounded outcome learning. No generated code, fabricated credit,
